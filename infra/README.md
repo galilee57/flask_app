@@ -304,10 +304,9 @@ conservées jusqu’au déblocage. L’envoi est indépendant des requêtes publ
 L’état « Accepté par le prestataire » indique une acceptation par l’API,
 et non une confirmation de remise dans la boîte du destinataire.
 
-Pour une synthèse rédigée, configurer `PRO_SEARCH_SUMMARY_URL` vers une
-instance Ollama privée et `PRO_SEARCH_SUMMARY_MODEL` vers le modèle choisi.
-La synthèse reçoit la question et les passages publics retenus, avec un
-maximum de 650 tokens générés et 400 mots affichés. L’admission existante
-borne aussi les appels de synthèse. Sans synthèse valable, la page présente
-les extraits sourcés. La configuration Railway doit être validée avant
-d’activer ce chemin.
+La synthèse rédigée utilise `LLM_PROVIDER=openai` et les réglages
+`OPENAI_API_KEY` et `OPENAI_MODEL` existants sur Railway. Sur Mac, utiliser
+`LLM_PROVIDER=local` et démarrer LFM3 avec `infra/llm/start.sh`. Le modèle reçoit
+la question et les passages publics retenus, avec un maximum de 650 tokens
+générés et 400 mots affichés. L’admission existante borne les appels de
+synthèse. En cas d’indisponibilité, la page présente les extraits sourcés.

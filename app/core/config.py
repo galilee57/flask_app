@@ -40,8 +40,6 @@ class Config:
     PRO_SEARCH_INDEX_PATH = os.getenv("PRO_SEARCH_INDEX_PATH")
     PRO_SEARCH_MIN_SCORE = float(os.getenv("PRO_SEARCH_MIN_SCORE", "0.48"))
     PRO_SEARCH_TRUST_RAILWAY_PROXY = os.getenv("PRO_SEARCH_TRUST_RAILWAY_PROXY") == "1"
-    PRO_SEARCH_SUMMARY_URL = os.getenv("PRO_SEARCH_SUMMARY_URL")
-    PRO_SEARCH_SUMMARY_MODEL = os.getenv("PRO_SEARCH_SUMMARY_MODEL", "qwen3.5:latest")
     PRO_SEARCH_MAIL_KEY = os.getenv("PRO_SEARCH_MAIL_KEY")
     PRO_SEARCH_MAIL_FROM = os.getenv("PRO_SEARCH_MAIL_FROM")
     PRO_SEARCH_MAIL_TO = os.getenv("PRO_SEARCH_MAIL_TO")
@@ -87,7 +85,7 @@ class ProdConfig(Config):
 class TestingConfig(Config):
     SECRET_KEY = "test-secret-key"
     TESTING = True
-    PRO_SEARCH_SUMMARY_URL = None
+    LLM_PROVIDER = "disabled"
     ENV = "testing"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     ADMIN_API_TOKEN = "test-admin-token"

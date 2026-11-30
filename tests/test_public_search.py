@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
+
 
 def test_search_disabled_and_limited(app, client, monkeypatch):
     from app.realizations import public_search
@@ -161,13 +163,20 @@ def test_summary_precedes_references_and_stays_within_word_limit(app, client, mo
     assert 0 < len(summary[0]["text"].split()) <= 400
 
 
-def test_constructed_summary_requires_valid_references_and_bounded_output(app, monkeypatch):
+@pytest.mark.parametrize("provider,endpoint,model", [
+    ("openai", "https://api.openai.com/v1/chat/completions", "summary-test-model"),
+    ("local", "http://127.0.0.1:8081/v1/chat/completions", "lfm3-1.7b"),
+])
+def test_constructed_summary_requires_valid_references_and_bounded_output(
+    app, monkeypatch, provider, endpoint, model,
+):
     from app.realizations import public_search
 
-    app.config["PRO_SEARCH_SUMMARY_URL"] = "http://summary.example.test/api/chat"
+    app.config.update(LLM_PROVIDER=provider, OPENAI_API_KEY="test-key",
+                      OPENAI_MODEL="summary-test-model")
     answer = Mock()
     response = Mock(status_code=200)
-    response.json.side_effect = lambda: {"message": {"content": answer()}}
+    response.json.side_effect = lambda: {"choices": [{"message": {"content": answer()}}]}
     post = Mock(return_value=response)
     monkeypatch.setattr(public_search.requests, "post", post)
     sources = [{"title": "Atelier", "kind_label": "Projet", "text": "Python automatise les mesures."}]
@@ -177,7 +186,12 @@ def test_constructed_summary_requires_valid_references_and_bounded_output(app, m
     assert public_search.write_summary("Python", sources, "fr") == [
         [("Python sert à automatiser les mesures ", 1), (".", None)]
     ]
-    assert post.call_args.kwargs["json"]["options"]["num_predict"] == 650
+    assert post.call_args.args == (endpoint,)
+    assert post.call_args.kwargs["json"]["model"] == model
+    assert post.call_args.kwargs["json"]["max_completion_tokens"] == 650
+    assert post.call_args.kwargs["headers"].get("Authorization") == (
+        "Bearer test-key" if provider == "openai" else None
+    )
     for invalid in ("Long " * 401 + "[1]", "Référence inconnue [2].", "Sans référence."):
         answer.return_value = invalid
         assert public_search.write_summary("Python", sources, "fr") is None

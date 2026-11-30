@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from app.core import rag
+from app.core.llm import LLMError, chat_completion
 from app.extensions import db
 from app.storage.public_search_models import PublicSearchAlert, PublicSearchIP, PublicSearchState
 
@@ -222,7 +223,7 @@ def search(query, language):
 
 
 def write_summary(query, results, language):
-    if not results or not current_app.config["PRO_SEARCH_SUMMARY_URL"]:
+    if not results or current_app.config["LLM_PROVIDER"] == "disabled":
         return None
     evidence = [
         {"reference": number, "title": row["title"], "type": "TRAINING" if row.get("kind") == "education" else "PROJECT_OR_EXPERIENCE",
@@ -242,25 +243,14 @@ def write_summary(query, results, language):
         "Write plain text in two or three short paragraphs, at most 400 words. "
         "Every paragraph must cite at least one valid reference."
     )
+    messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": json.dumps({"question": query, "sources": evidence},
+                                               ensure_ascii=False)},
+    ]
     try:
-        response = requests.post(
-            current_app.config["PRO_SEARCH_SUMMARY_URL"],
-            json={
-                "model": current_app.config["PRO_SEARCH_SUMMARY_MODEL"],
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": json.dumps({"question": query, "sources": evidence},
-                                                           ensure_ascii=False)},
-                ],
-                "stream": False, "think": False,
-                "options": {"num_predict": 650, "temperature": 0.1},
-            },
-            timeout=(3, 35), allow_redirects=False,
-        )
-        if not 200 <= response.status_code < 300:
-            return None
-        answer = response.json()["message"]["content"]
-    except (requests.RequestException, KeyError, TypeError, ValueError):
+        answer = chat_completion(messages, max_completion_tokens=650).get("content")
+    except LLMError:
         return None
     if not isinstance(answer, str) or not 1 <= len(answer.split()) <= 400:
         return None
