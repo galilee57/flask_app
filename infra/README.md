@@ -282,11 +282,13 @@ renseigner aussi le jeton dans le champ prévu pour les modifications.
 L’index public est distinct de l’index privé. Les résultats se limitent à des
 citations des fiches en vigueur. Refaire l’index lorsque le corpus change.
 
-Sur Railway, appliquer la migration via le workflow staging. Placer l’index
-public sur le volume privé avec `PRO_SEARCH_INDEX_PATH=/rag/pro-search.json`,
-puis exécuter `pro-search-index --if-stale` avant activation. Vérifier que
-Railway remplace l’en-tête `X-Real-IP` à l’entrée et qu’aucun accès à la route
-ne contourne ce proxy. Activer ensuite `PRO_SEARCH_TRUST_RAILWAY_PROXY=1`.
+Sur Railway, le workflow staging applique la migration. Après l’index privé,
+la commande de démarrage du service exécute `pro-search-index --if-stale`
+avec `PRO_SEARCH_INDEX_PATH=/rag/pro-search.json` sur le volume privé.
+Si cette construction échoue, le catalogue et le RAG privé continuent de
+démarrer. Vérifier la réussite de la construction avant d’activer la recherche
+publique. Le suivi par IP utilise `PRO_SEARCH_TRUST_RAILWAY_PROXY=1` après
+vérification de la réécriture de `X-Real-IP` à l’entrée du proxy Railway.
 Les quotas sont comptés en minutes fixes et en journées UTC. Le seuil
 `PRO_SEARCH_MIN_SCORE` vaut 0,48 initialement et se calibre sur le corpus
 et le fournisseur retenus.
