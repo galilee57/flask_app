@@ -86,7 +86,7 @@ def _catalogue_order(project):
     return (not project["featured"], 1, 0, 0, project_id)
 
 
-def _search_text(value):
+def normalize_search_text(value):
     decomposed = unicodedata.normalize("NFD", value)
     return "".join(char for char in decomposed if not unicodedata.combining(char)).casefold()
 
@@ -111,7 +111,7 @@ def catalogue_context(language, args):
              or view == project["origin"])
             and (not kind or kind == project["kind"])
             and (not theme or theme in project["themes"])
-            and _search_text(query) in _search_text(search)
+            and normalize_search_text(query) in normalize_search_text(search)
         )
     return dict(projects=projects, themes=THEMES, kinds=KINDS, view=view, theme=theme, kind=kind, query=query,
                 result_count=sum(project["visible"] for project in projects))

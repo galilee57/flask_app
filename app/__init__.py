@@ -55,6 +55,8 @@ def create_app(config_name: str | None = None) -> Flask:
     register_llm_command(app)
     from .core.rag import register_rag_command
     register_rag_command(app)
+    from .realizations.public_search import register_commands
+    register_commands(app)
 
     from app.storage.snow_import import register_snow_import
     register_snow_import(app)

@@ -37,6 +37,15 @@ class Config:
     RAG_EMBEDDING_PROVIDER = os.getenv("RAG_EMBEDDING_PROVIDER", "local")
     RAG_EMBEDDING_BASE_URL = os.getenv("RAG_EMBEDDING_BASE_URL", "http://127.0.0.1:8082/v1")
     RAG_INDEX_PATH = os.getenv("RAG_INDEX_PATH")
+    PRO_SEARCH_INDEX_PATH = os.getenv("PRO_SEARCH_INDEX_PATH")
+    PRO_SEARCH_MIN_SCORE = float(os.getenv("PRO_SEARCH_MIN_SCORE", "0.48"))
+    PRO_SEARCH_TRUST_RAILWAY_PROXY = os.getenv("PRO_SEARCH_TRUST_RAILWAY_PROXY") == "1"
+    PRO_SEARCH_SUMMARY_URL = os.getenv("PRO_SEARCH_SUMMARY_URL")
+    PRO_SEARCH_SUMMARY_MODEL = os.getenv("PRO_SEARCH_SUMMARY_MODEL", "qwen3.5:latest")
+    PRO_SEARCH_MAIL_KEY = os.getenv("PRO_SEARCH_MAIL_KEY")
+    PRO_SEARCH_MAIL_FROM = os.getenv("PRO_SEARCH_MAIL_FROM")
+    PRO_SEARCH_MAIL_TO = os.getenv("PRO_SEARCH_MAIL_TO")
+    PRO_SEARCH_ADMIN_URL = os.getenv("PRO_SEARCH_ADMIN_URL")
     LLM_PROVIDER = os.getenv("LLM_PROVIDER", "disabled")
     LLM_LOCAL_BASE_URL = os.getenv("LLM_LOCAL_BASE_URL", "http://127.0.0.1:8081/v1")
     LLM_LOCAL_MODEL = os.getenv("LLM_LOCAL_MODEL", "lfm3-1.7b")
@@ -78,6 +87,7 @@ class ProdConfig(Config):
 class TestingConfig(Config):
     SECRET_KEY = "test-secret-key"
     TESTING = True
+    PRO_SEARCH_SUMMARY_URL = None
     ENV = "testing"
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     ADMIN_API_TOKEN = "test-admin-token"

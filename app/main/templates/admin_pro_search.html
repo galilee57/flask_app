@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t({'fr': 'Suivi recherche PRO', 'en': 'PRO search activity'}) }}{% endblock %}
+{% block content %}
+<section id="pro-search-admin" class="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
+  <h1 class="text-2xl font-bold text-primary-800">{{ t({'fr': 'Suivi recherche PRO', 'en': 'PRO search activity'}) }}</h1>
+  {% if require_token %}
+  <label class="grid max-w-lg gap-1">
+    {{ t({'fr': 'Jeton administrateur pour modifier les réglages', 'en': 'Admin token for changing settings'}) }}
+    <input id="pro-search-admin-token" class="min-h-11 rounded-lg border px-3" type="password" autocomplete="off">
+  </label>
+  <p id="pro-search-admin-status" role="status" data-error="{{ t({'fr': 'La modification a échoué. Vérifie le jeton et réessaie.', 'en': 'The change failed. Check the token and try again.'}) }}"></p>
+  {% endif %}
+  <form method="post" class="flex flex-wrap items-center gap-3">
+    <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+    <button class="min-h-11 rounded-full bg-primary-800 px-4 text-white" name="action" value="{{ 'disable' if enabled else 'enable' }}">
+      {{ t({'fr': 'Arrêter la recherche publique', 'en': 'Stop public search'}) if enabled else t({'fr': 'Activer la recherche publique', 'en': 'Enable public search'}) }}
+    </button>
+    {% if state %}
+    <p>{{ t({'fr': 'Appels admis aujourd’hui (UTC)', 'en': 'Requests admitted today (UTC)'}) }} · {{ state.admitted }}/200</p>
+    {% if state.refused %}<p>{{ t({'fr': 'Refus liés au plafond global', 'en': 'Requests refused by the global limit'}) }} · {{ state.refused }}</p>{% endif %}
+    {% endif %}
+  </form>
+  <form method="post" class="flex flex-wrap items-end gap-3">
+    <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+    <label class="grid gap-1">
+      {{ t({'fr': 'Adresse IP à bloquer', 'en': 'IP address to block'}) }}
+      <input class="min-h-11 rounded-lg border px-3" name="address" maxlength="45" required>
+    </label>
+    <button class="min-h-11 rounded-full border border-primary-800 px-4" name="action" value="block">{{ t({'fr': 'Bloquer', 'en': 'Block'}) }}</button>
+  </form>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <caption class="pb-2 text-left font-semibold">{{ t({'fr': 'Activité récente par IP', 'en': 'Recent activity by IP'}) }}</caption>
+      <thead><tr class="border-b">
+        <th scope="col" class="p-2">IP</th>
+        <th scope="col" class="p-2">{{ t({'fr': 'Acceptées', 'en': 'Accepted'}) }}</th>
+        <th scope="col" class="p-2">{{ t({'fr': 'Refusées', 'en': 'Refused'}) }}</th>
+        <th scope="col" class="p-2">{{ t({'fr': 'Alerte / action', 'en': 'Alert / action'}) }}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr class="border-b">
+          <th scope="row" class="p-2 font-mono">{{ row.address }}</th><td class="p-2">{{ row.admitted }}</td><td class="p-2">{{ row.refused }}</td>
+          <td class="space-y-1 p-2">
+            {% if row.first_refusal %}<p class="font-semibold text-primary-800">{{ t({'fr': 'Quota dépassé', 'en': 'Quota exceeded'}) }} · {{ format_time(row.first_refusal) }}</p>{% endif %}
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+              <input type="hidden" name="address" value="{{ row.address }}">
+              <button class="min-h-11 rounded-full border border-primary-800 px-4" name="action" value="{{ 'unblock' if row.blocked else 'block' }}">
+                {{ t({'fr': 'Débloquer', 'en': 'Unblock'}) if row.blocked else t({'fr': 'Bloquer', 'en': 'Block'}) }}
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="p-2" colspan="4">{{ t({'fr': 'Aucune activité enregistrée.', 'en': 'No recorded activity.'}) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="space-y-2">
+    <h2 class="text-lg font-semibold">{{ t({'fr': 'Alertes par mail', 'en': 'Email alerts'}) }}</h2>
+    {% if not mail_configured %}<p>{{ t({'fr': 'Envoi en attente de configuration.', 'en': 'Email delivery awaits configuration.'}) }}</p>{% endif %}
+    {% set statuses = {'pending': {'fr': 'En attente', 'en': 'Pending'}, 'sent': {'fr': 'Accepté par le prestataire', 'en': 'Accepted by provider'}, 'failed': {'fr': 'Échec', 'en': 'Failed'}} %}
+    <ul>{% for alert in alerts %}<li>{{ format_time(alert.created_at) }} · {{ t(statuses[alert.status]) }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if require_token %}
+<script src="{{ url_for('static', filename='js/admin_pro_search.js') }}" defer></script>
+{% endif %}
+{% endblock %}

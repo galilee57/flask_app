@@ -142,6 +142,41 @@ def configure_admin(app):
         start_rag_rebuild()
         return redirect(url_for("admin_llm"), code=303)
 
+    @app.route("/admin/pro-search", methods=["GET", "POST"])
+    def admin_pro_search():
+        from app.realizations import public_search
+        from app.storage.public_search_models import PublicSearchAlert
+        from app.extensions import db
+        from .security import enforce_admin_api_token
+
+        if not is_admin():
+            if request.method == "POST":
+                abort(403)
+            return redirect(url_for("admin_login"))
+        if request.method == "POST":
+            verify_csrf()
+            enforce_admin_api_token()
+            action = request.form.get("action")
+            if action in ("enable", "disable"):
+                public_search.set_enabled(action == "enable")
+            elif action in ("block", "unblock"):
+                try:
+                    public_search.set_blocked(request.form.get("address", ""), action == "block")
+                except ValueError:
+                    abort(400)
+            else:
+                abort(400)
+            return redirect(url_for("admin_pro_search"), code=303)
+        return render_template(
+            "admin_pro_search.html", enabled=public_search.enabled(), rows=public_search.activity(),
+            state=public_search.daily_activity(),
+            require_token=app.config["REQUIRE_ADMIN_API_TOKEN"],
+            mail_configured=public_search.mail_configured(),
+            alerts=db.session.scalars(db.select(PublicSearchAlert).order_by(
+                PublicSearchAlert.created_at.desc()).limit(20)).all(),
+            format_time=lambda value: time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(value)),
+        )
+
     @app.post("/admin/logout")
     def admin_logout():
         verify_csrf()

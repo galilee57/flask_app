@@ -54,21 +54,25 @@ def chunk_sections(body):
             yield section, text
 
 
-def portfolio_documents():
+def realization_documents(lang):
     from app.realizations.content import load_projects
 
+    for project in load_projects(lang):
+        yield {
+            "project_id": project["id"], "slug": project["slug"],
+            "title": project["title"], "language": lang,
+            "summary": project["summary"] if project["language"] == lang else "",
+            "body": project["body"] if project["language"] == lang else "",
+            "source": "case" if project.get("detail") else "catalogue",
+            "kind": project["kind"], "kind_label": project["kind_label"],
+            "skills": dict(zip(project["skills"], project["skill_labels"])),
+        }
+
+
+def portfolio_documents():
     docs = Path(current_app.config["FLATPAGES_ROOT"]) / "docs/projects"
     for lang in ("fr", "en"):
-        for project in load_projects(lang):
-            yield {
-                "project_id": project["id"], "slug": project["slug"],
-                "title": project["title"], "language": lang,
-                "summary": project["summary"] if project["language"] == lang else "",
-                "body": project["body"] if project["language"] == lang else "",
-                "source": "case" if project.get("detail") else "catalogue",
-                "kind": project["kind"], "kind_label": project["kind_label"],
-                "skills": dict(zip(project["skills"], project["skill_labels"])),
-            }
+        yield from realization_documents(lang)
         for path in sorted(docs.glob(f"*.{lang}.md")):
             page = frontmatter.load(path)
             slug = path.name.removesuffix(f".{lang}.md")
@@ -208,12 +212,19 @@ def index_path():
 
 def build_index(*, if_stale=False):
     documents = list(portfolio_documents())
-    model = embedding_model()
-    fingerprint = sha256(json.dumps(
+    return write_index(documents, index_path(), if_stale=if_stale)
+
+
+def corpus_fingerprint(documents, model):
+    return sha256(json.dumps(
         {"model": model, "version": INDEX_VERSION, "documents": documents},
         ensure_ascii=False, sort_keys=True,
     ).encode()).hexdigest()
-    path = index_path()
+
+
+def write_index(documents, path, *, if_stale=False):
+    model = embedding_model()
+    fingerprint = corpus_fingerprint(documents, model)
     if if_stale and path.exists():
         try:
             current = json.loads(path.read_text(encoding="utf-8"))
@@ -255,12 +266,13 @@ def rank_passages(chunks, vectors, query, language, limit=5):
     return [(chunks[i], float(scores[i])) for i in order[:limit]]
 
 
-def load_passage_index():
+def load_passage_index(path=None, *, fingerprint=None):
     try:
-        index = json.loads(index_path().read_text(encoding="utf-8"))
+        index = json.loads((path or index_path()).read_text(encoding="utf-8"))
         chunks = index["chunks"]
         vectors = np.asarray([row["embedding"] for row in chunks], dtype=np.float32)
         if (index["version"] != INDEX_VERSION or index["model"] != embedding_model()
+                or (fingerprint is not None and index.get("fingerprint") != fingerprint)
                 or vectors.ndim != 2 or not np.isfinite(vectors).all()):
             raise ValueError
     except (OSError, KeyError, TypeError, ValueError):

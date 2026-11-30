@@ -197,7 +197,7 @@ résultat au modèle.
 
 ## RAG des projets dans Test LLM
 
-Le RAG indexe les fiches Markdown du Lab et les réalisations du catalogue admin
+Le RAG indexe les fiches Markdown du Lab et les réalisations du catalogue
 dans leur version éditoriale active, en français et en anglais. Les vecteurs
 sont produits par Qwen3-Embedding-0.6B via un second processus llama.cpp.
 La première exécution télécharge son GGUF Q8_0. LFM3 continue à servir le chat
@@ -263,3 +263,51 @@ Monter un volume privé sur `/rag` et définir
 `flask --app wsgi rag-build --if-stale` avant Gunicorn. La commande réutilise
 l’index si le modèle et le corpus sont identiques. Le volume doit être
 accessible à l’utilisateur `flask` du conteneur.
+
+### Recherche publique dans PRO
+
+En local, dans ce checkout et avec `FLASK_CONFIG=development` :
+
+```sh
+flask --app wsgi db upgrade
+flask --app wsgi pro-search-index --if-stale
+flask --app wsgi run --port 5050
+```
+
+Démarrer le [serveur d’embeddings](#rag-des-projets-dans-test-llm) ou configurer le
+fournisseur OpenAI avant de construire l’index. Configurer un compte admin en
+local pour accéder à `/admin/pro-search`. L’ouverture de la recherche se fait
+dans ce tableau. Sur un environnement exigeant un jeton d’administration,
+renseigner aussi le jeton dans le champ prévu pour les modifications.
+L’index public est distinct de l’index privé. Les résultats se limitent à des
+citations des fiches en vigueur. Refaire l’index lorsque le corpus change.
+
+Sur Railway, appliquer la migration via le workflow staging. Placer l’index
+public sur le volume privé avec `PRO_SEARCH_INDEX_PATH=/rag/pro-search.json`,
+puis exécuter `pro-search-index --if-stale` avant activation. Vérifier que
+Railway remplace l’en-tête `X-Real-IP` à l’entrée et qu’aucun accès à la route
+ne contourne ce proxy. Activer ensuite `PRO_SEARCH_TRUST_RAILWAY_PROXY=1`.
+Les quotas sont comptés en minutes fixes et en journées UTC. Le seuil
+`PRO_SEARCH_MIN_SCORE` vaut 0,48 initialement et se calibre sur le corpus
+et le fournisseur retenus.
+
+Les refus de quota individuel sont visibles immédiatement dans l’admin.
+Après cinq refus dans une fenêtre glissante de dix minutes, une notification
+est mise en file. La mise en file est limitée à une notification par IP par
+24 heures et dix notifications globales par jour UTC. Pour l’envoi HTTPS via
+Resend, configurer `PRO_SEARCH_MAIL_KEY`, `PRO_SEARCH_MAIL_FROM` (expéditeur
+vérifié), `PRO_SEARCH_MAIL_TO` et `PRO_SEARCH_ADMIN_URL`. Faire tourner
+`flask --app wsgi pro-search-maintenance` toutes les cinq minutes dans un
+service de tâches avec la même base. Cette commande envoie les alertes et
+purge les compteurs après sept jours. Les adresses bloquées restent
+conservées jusqu’au déblocage. L’envoi est indépendant des requêtes publiques.
+L’état « Accepté par le prestataire » indique une acceptation par l’API,
+et non une confirmation de remise dans la boîte du destinataire.
+
+Pour une synthèse rédigée, configurer `PRO_SEARCH_SUMMARY_URL` vers une
+instance Ollama privée et `PRO_SEARCH_SUMMARY_MODEL` vers le modèle choisi.
+La synthèse reçoit la question et les passages publics retenus, avec un
+maximum de 650 tokens générés et 400 mots affichés. L’admission existante
+borne aussi les appels de synthèse. Sans synthèse valable, la page présente
+les extraits sourcés. La configuration Railway doit être validée avant
+d’activer ce chemin.

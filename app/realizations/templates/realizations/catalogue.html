@@ -27,6 +27,9 @@
     </aside>
   </header>
 
+  {% if search_enabled %}
+    {% include 'realizations/semantic_search.html' %}
+  {% endif %}
   <section id="catalogue" class="mt-12 scroll-mt-28 sm:mt-16" aria-labelledby="catalogue-title">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>

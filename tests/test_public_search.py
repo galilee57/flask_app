@@ -1,0 +1,183 @@
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+
+def test_search_disabled_and_limited(app, client, monkeypatch):
+    from app.realizations import public_search
+
+    monkeypatch.setattr(public_search, "time", SimpleNamespace(time=lambda: 1_800_000_005))
+
+    search = Mock(return_value=[])
+    monkeypatch.setattr(public_search, "search", search)
+    url = "/realizations/search?lang=fr"
+    assert client.post(url, data={"query": "Python"}).status_code == 503
+    search.assert_not_called()
+    public_search.set_enabled(True)
+    for _ in range(5):
+        assert client.post(url, data={"query": "Python"}).status_code == 200
+    assert client.post(url, data={"query": "Python"}).status_code == 429
+    assert search.call_count == 5
+
+
+def test_quota_alert_and_manual_block(app, monkeypatch):
+    from app.realizations import public_search
+
+    monkeypatch.setattr(public_search, "time", SimpleNamespace(time=lambda: 1_800_000_005))
+
+    public_search.set_enabled(True)
+    for _ in range(5):
+        assert public_search.admit("192.0.2.1") == "accepted"
+    for _ in range(5):
+        assert public_search.admit("192.0.2.1") == "quota"
+    row, = public_search.activity()
+    assert row.refused == 5
+    assert row.first_refusal
+    send = Mock()
+    monkeypatch.setattr(public_search, "send_alert", send)
+    assert public_search.deliver_alerts() == 1
+    assert public_search.deliver_alerts() == 0
+    send.assert_called_once()
+    public_search.set_blocked("192.0.2.1", True)
+    assert public_search.admit("192.0.2.1") == "blocked"
+
+
+def test_public_search_returns_only_current_public_excerpts(app, monkeypatch, tmp_path):
+    import numpy as np
+    import pytest
+    from app.core import rag
+    from app.realizations import public_search
+
+    def documents(language):
+        common = {"project_id": "P1", "slug": "one", "title": "Python",
+                  "language": language, "summary": "Python et maintenance",
+                  "skills": {}, "kind": "project", "kind_label": "Project"}
+        yield {**common, "source": "case", "body": "Python pour la maintenance industrielle."}
+        yield {**common, "source": "catalogue", "project_id": "P2", "slug": "two",
+               "body": "Récit non publié"}
+
+    monkeypatch.setattr(rag, "realization_documents", documents)
+    embed = Mock(side_effect=lambda texts: np.array([[1.0, 0.0] for _ in texts]))
+    monkeypatch.setattr(rag, "embed", embed)
+    generate = Mock(side_effect=AssertionError("Generation must stay private"))
+    monkeypatch.setattr(rag, "complete_text", generate)
+    app.config["PRO_SEARCH_INDEX_PATH"] = str(tmp_path / "public.json")
+
+    result = app.test_cli_runner().invoke(args=["pro-search-index"])
+    assert result.exit_code == 0, result.output
+    assert "Récit non publié" not in (tmp_path / "public.json").read_text()
+    embed.reset_mock()
+    with app.test_request_context():
+        assert public_search.search("Quelle est la capitale de la France ?", "fr") == []
+        embed.assert_not_called()
+        sources = public_search.search("Quels projets utilisent Python ?", "fr")
+        assert sources and any("maintenance industrielle" in source["text"] for source in sources)
+        assert any(source["url"].startswith("/realizations/projects/one") for source in sources)
+        monkeypatch.setattr(rag, "realization_documents", lambda lang: iter(()))
+        with pytest.raises(rag.RagError, match="index"):
+            public_search.search("Python", "fr")
+    generate.assert_not_called()
+
+
+def test_admin_controls_require_session_csrf_and_token(app, client, admin_headers):
+    from werkzeug.security import generate_password_hash
+
+    app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("local-test")
+    url = "/admin/pro-search?lang=en"
+    assert client.get(url).status_code == 302
+    assert client.post(url, data={"action": "enable"}, headers=admin_headers).status_code == 403
+    client.get("/admin")
+    with client.session_transaction() as session:
+        login_csrf = session["admin_csrf"]
+    assert client.post("/admin", data={"username": app.config["ADMIN_USERNAME"],
+                                      "password": "local-test", "csrf_token": login_csrf}).status_code == 302
+    assert b"PRO search activity" in client.get(url).data
+    with client.session_transaction() as session:
+        csrf = session["admin_csrf"]
+
+    assert client.post(url, data={"action": "enable"}, headers=admin_headers).status_code == 400
+    assert client.post(url, data={"action": "enable", "csrf_token": csrf}).status_code == 403
+    assert client.post(url, data={"action": "enable", "csrf_token": csrf},
+                       headers=admin_headers).status_code == 303
+    assert client.post(url, data={"action": "block", "address": "127.0.0.1", "csrf_token": csrf},
+                       headers=admin_headers).status_code == 303
+    assert client.post("/realizations/search", data={"query": "Python"}).status_code == 403
+    assert client.post(url, data={"action": "unblock", "address": "127.0.0.1", "csrf_token": csrf},
+                       headers=admin_headers).status_code == 303
+    assert client.post(url, data={"action": "disable", "csrf_token": csrf},
+                       headers=admin_headers).status_code == 303
+    assert client.get("/realizations/").status_code == 200
+    assert client.post("/realizations/search", data={"query": "Python"}).status_code == 503
+
+
+def test_proxy_ip_is_opt_in_and_normalized(app):
+    import pytest
+    from app.realizations import public_search
+
+    with app.test_request_context(headers={"X-Real-IP": "::ffff:192.0.2.1"},
+                                  environ_base={"REMOTE_ADDR": "198.51.100.1"}):
+        assert public_search.visitor_ip() == "198.51.100.1"
+        app.config["PRO_SEARCH_TRUST_RAILWAY_PROXY"] = True
+        assert public_search.visitor_ip() == "192.0.2.1"
+    with app.test_request_context(headers={"X-Real-IP": "192.0.2.1, 198.51.100.1"}):
+        with pytest.raises(ValueError):
+            public_search.visitor_ip()
+
+
+def test_mail_payload_excludes_ip_and_query(app, monkeypatch):
+    from app.realizations import public_search
+
+    post = Mock(return_value=SimpleNamespace(status_code=202))
+    monkeypatch.setattr(public_search.requests, "post", post)
+    app.config.update(PRO_SEARCH_MAIL_KEY="fake-key", PRO_SEARCH_MAIL_FROM="pro@example.test",
+                      PRO_SEARCH_MAIL_TO="admin@example.test",
+                      PRO_SEARCH_ADMIN_URL="https://example.test/admin/pro-search")
+    public_search.send_alert("alert-id")
+
+    _, outgoing = post.call_args
+    assert outgoing["headers"]["Idempotency-Key"] == "pro-search-alert-id"
+    assert outgoing["json"]["to"] == ["admin@example.test"]
+    assert outgoing["json"]["text"].endswith(app.config["PRO_SEARCH_ADMIN_URL"])
+    assert "192.0.2.1" not in outgoing["json"]["text"]
+    assert outgoing["allow_redirects"] is False
+
+
+def test_summary_precedes_references_and_stays_within_word_limit(app, client, monkeypatch):
+    from app.realizations import public_search
+
+    passage = "Python " + "maintenance " * 480 + "industrielle."
+    results = [{"title": "Atelier", "text": passage, "url": "/realizations/projects/p001"},
+               {"title": "Autre fiche", "text": passage, "url": "/realizations/projects/p002"}]
+    monkeypatch.setattr(public_search, "search", Mock(return_value=results))
+    public_search.set_enabled(True)
+
+    response = client.post("/realizations/search?lang=fr", data={"query": "Python"})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert html.index('id="search-summary"') < html.index('id="search-references"')
+    assert 'href="#search-reference-1"' in html
+
+    summary = public_search.summarize_results("Python", results)
+    assert len(summary) == 1
+    assert 0 < len(summary[0]["text"].split()) <= 400
+
+
+def test_constructed_summary_requires_valid_references_and_bounded_output(app, monkeypatch):
+    from app.realizations import public_search
+
+    app.config["PRO_SEARCH_SUMMARY_URL"] = "http://summary.example.test/api/chat"
+    answer = Mock()
+    response = Mock(status_code=200)
+    response.json.side_effect = lambda: {"message": {"content": answer()}}
+    post = Mock(return_value=response)
+    monkeypatch.setattr(public_search.requests, "post", post)
+    sources = [{"title": "Atelier", "kind_label": "Projet", "text": "Python automatise les mesures."}]
+    assert public_search.write_summary("Capitale", [], "fr") is None
+    post.assert_not_called()
+    answer.return_value = "Python sert à automatiser les mesures [1]."
+    assert public_search.write_summary("Python", sources, "fr") == [
+        [("Python sert à automatiser les mesures ", 1), (".", None)]
+    ]
+    assert post.call_args.kwargs["json"]["options"]["num_predict"] == 650
+    for invalid in ("Long " * 401 + "[1]", "Référence inconnue [2].", "Sans référence."):
+        answer.return_value = invalid
+        assert public_search.write_summary("Python", sources, "fr") is None
