@@ -56,23 +56,21 @@
     form.elements.q.value = params.get('q') || '';
     filter(false);
   });
-  const backToMenu = document.getElementById('realizations-back-to-menu');
-  const menu = document.getElementById('mobileMenu') || document.querySelector('header');
+  const backToTop = document.getElementById('realizations-back-to-top');
+  const top = document.getElementById('realizations-top');
   let frame = 0;
-  function updateBackToMenu() {
+  function updateBackToTop() {
     frame = 0;
-    const pastMenu = window.scrollY > 240;
-    const menuVisible = menu && menu.getBoundingClientRect().bottom > 0;
-    backToMenu.hidden = !pastMenu || menuVisible;
+    backToTop.hidden = window.scrollY <= 240;
   }
   window.addEventListener('scroll', () => {
-    if (!frame) frame = window.requestAnimationFrame(updateBackToMenu);
+    if (!frame) frame = window.requestAnimationFrame(updateBackToTop);
   }, {passive: true});
-  window.addEventListener('resize', updateBackToMenu, {passive: true});
-  backToMenu.addEventListener('click', () => {
-    const nav = document.getElementById('mobileMenuBtn') ? document.getElementById('mobileMenu') : document.querySelector('header');
-    (nav || document.body).scrollIntoView({behavior: 'smooth', block: 'start'});
+  backToTop.addEventListener('click', () => {
+    top.focus({preventScroll: true});
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top: 0, behavior: reducedMotion ? 'instant' : 'smooth'});
   });
-  updateBackToMenu();
+  updateBackToTop();
   filter(false);
 })();

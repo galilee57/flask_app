@@ -1,11 +1,22 @@
-<section id="semantic-search" class="mt-10 scroll-mt-24 rounded-3xl border border-primary-100 bg-primary-50/40 p-4 sm:p-6" aria-labelledby="semantic-search-title">
-  <h2 id="semantic-search-title" class="text-xl font-bold text-primary-800">{{ t({'fr': 'Recherche RAG Projets', 'en': 'Project RAG Search'}) }}</h2>
+<details id="semantic-search" open class="group mt-10 scroll-mt-24 rounded-3xl border border-primary-100 bg-primary-50/40 p-4 sm:p-6">
+  <summary class="min-h-11 cursor-pointer list-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
+    <h2 id="semantic-search-title" class="flex min-h-11 flex-wrap items-center justify-between gap-2 text-xl font-bold text-primary-800">
+      <span>{{ t({'fr': 'Recherche RAG Projets', 'en': 'Project RAG Search'}) }}</span>
+      <span class="rounded-full border border-primary-200 px-3 py-1 text-sm font-semibold">
+        <span class="group-open:hidden">{{ t({'fr': 'Déplier', 'en': 'Expand'}) }}</span>
+        <span class="hidden group-open:inline">{{ t({'fr': 'Replier', 'en': 'Collapse'}) }}</span>
+      </span>
+    </h2>
+  </summary>
   <form method="post" action="{{ url_for('realizations.semantic_search', lang=current_lang()) }}#semantic-search" class="mt-3 flex flex-wrap items-end gap-3">
     <div class="min-w-0 grow">
       <label for="semantic-query" class="mb-2 block text-sm font-semibold">{{ t({'fr': 'Une compétence ou un sujet du portfolio', 'en': 'A skill or portfolio topic'}) }}</label>
       <input id="semantic-query" class="realizations-input w-full" type="search" name="query" maxlength="240" required value="{{ search_query|default('') }}" aria-describedby="semantic-privacy">
     </div>
-    {{ button(t({'fr': 'Chercher dans les fiches', 'en': 'Search project entries'}), variant='third') }}
+    <div class="flex flex-wrap items-center gap-2">
+      {{ button(t({'fr': 'Chercher dans les fiches', 'en': 'Search project entries'}), variant='third') }}
+      {{ button(t({'fr': 'Réinitialiser la recherche', 'en': 'Reset search'}), href=url_for('realizations.preview', lang=current_lang()) ~ '#semantic-search', variant='third') }}
+    </div>
   </form>
   <p id="semantic-privacy" class="mt-3 text-xs text-neutral-700">{{ t({'fr': 'La recherche par similarité transmet votre saisie au service de recherche. Votre IP sert au quota et au suivi pendant 7 jours, ou jusqu’au déblocage si elle est bloquée.', 'en': 'Similarity search sends your query to the search provider. Your IP is used for limits and monitoring for 7 days, or until it is unblocked if access is blocked.'}) }}</p>
   {% if search_notice %}
@@ -59,4 +70,4 @@
     <p class="mt-4" role="status">{{ t({'fr': 'Aucun passage pertinent dans le portfolio.', 'en': 'No relevant passage in the portfolio.'}) }}</p>
     {% endif %}
   {% endif %}
-</section>
+</details>

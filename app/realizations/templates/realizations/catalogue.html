@@ -6,7 +6,7 @@
 {% block title %}{{ t({'fr': 'Projets & réalisations', 'en': 'Projects & work'}) }} · Emmanuel Fix{% endblock %}
 {% block content %}
 <div class="realizations mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12 lg:py-16">
-  <header class="grid items-start gap-6 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
+  <header id="realizations-top" tabindex="-1" class="grid items-start gap-6 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
     <div class="realizations-hero">
       <p class="mb-5 text-xs font-bold uppercase tracking-widest text-primary-600">{{ t({'fr': 'Emmanuel Fix · Portfolio', 'en': 'Emmanuel Fix · Portfolio'}) }}</p>
       {{ hero(t({'fr': 'Projets & réalisations', 'en': 'Projects & work'}), t({'fr': 'Comprendre un problème, construire une solution et la faire fonctionner.', 'en': 'Understand a problem, build a solution and make it work.'}), heading=True) }}
@@ -85,7 +85,7 @@
     </div>
   </section>
 </div>
-<button id="realizations-back-to-menu" type="button" class="realizations-back-to-menu" aria-label="{{ t({'fr': 'Revenir au menu', 'en': 'Back to menu'}) }}" title="{{ t({'fr': 'Revenir au menu', 'en': 'Back to menu'}) }}" hidden>
+<button id="realizations-back-to-top" type="button" class="realizations-back-to-top" aria-label="{{ t({'fr': 'Remonter en haut de page', 'en': 'Back to top'}) }}" title="{{ t({'fr': 'Remonter en haut de page', 'en': 'Back to top'}) }}" hidden>
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m0 0L6 11m6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 {% endblock %}

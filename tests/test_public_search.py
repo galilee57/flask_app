@@ -195,3 +195,32 @@ def test_constructed_summary_requires_valid_references_and_bounded_output(
     for invalid in ("Long " * 401 + "[1]", "Référence inconnue [2].", "Sans référence."):
         answer.return_value = invalid
         assert public_search.write_summary("Python", sources, "fr") is None
+
+
+@pytest.mark.parametrize("language, reset_label, fold_label, unfold_label", [
+    ("fr", "Réinitialiser la recherche", "Replier", "Déplier"),
+    ("en", "Reset search", "Collapse", "Expand"),
+])
+def test_search_panel_can_be_folded_and_reset_without_a_new_search(
+    app, client, monkeypatch, language, reset_label, fold_label, unfold_label,
+):
+    from app.realizations import public_search
+
+    public_search.set_enabled(True)
+    search = Mock(return_value=[{"title": "Atelier", "text": "Python automatise les mesures.",
+                                 "url": "/realizations/projects/p001"}])
+    monkeypatch.setattr(public_search, "search", search)
+    response = client.post(f"/realizations/search?lang={language}", data={"query": "Python"})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert '<details id="semantic-search" open' in html
+    assert fold_label in html and unfold_label in html
+    reset_url = f"/realizations/?lang={language}#semantic-search"
+    assert f'href="{reset_url}"' in html
+    assert reset_label in html
+    assert 'id="search-summary"' in html
+
+    cleared = client.get(reset_url).get_data(as_text=True)
+    assert 'value="Python"' not in cleared
+    assert 'id="search-summary"' not in cleared
+    search.assert_called_once_with("Python", language)
