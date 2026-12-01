@@ -22,6 +22,7 @@ from app.projects.a_star import bp as a_star_bp
 from app.projects.sudoku import bp as sudoku_bp
 from app.experiences import bp as experiences_bp
 from app.realizations import bp as realizations_bp
+from app.projects.chess_programming import bp as chess_programming_bp
 from app.projects.connect_four import bp as connect_four_bp
 from app.projects.snake import bp as snake_bp
 from app.projects.snow_layers import bp as snow_layers_bp
@@ -52,6 +53,7 @@ BLUEPRINT_REGISTRY: tuple[BlueprintRegistration, ...] = (
     BlueprintRegistration(gpt_from_scratch_bp, "/projects/gpt_from_scratch"),
     BlueprintRegistration(a_star_bp, "/projects/a_star"),
     BlueprintRegistration(sudoku_bp, "/projects/sudoku"),
+    BlueprintRegistration(chess_programming_bp, "/projects/chess_programming"),
     BlueprintRegistration(connect_four_bp, "/projects/connect_four"),
     BlueprintRegistration(snake_bp, "/projects/snake"),
     BlueprintRegistration(snow_layers_bp, "/projects/snow_layers"),

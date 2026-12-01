@@ -99,3 +99,17 @@ def test_published_controls_both_project_lists(client, app):
     del card['published']
     assert visitor.get('/projects/projet_test/').status_code == 404
     assert card['titre'] not in visitor.get('/lab').get_data(as_text=True)
+
+
+def test_chess_programming_draft_is_available_in_bilingual_admin_lab(client, app):
+    path = "/projects/chess_programming/"
+    assert client.get(path).status_code == 404
+    assert all(card["id"] != "chess_programming" for card in client.get("/data/cartes").json)
+
+    assert login(client, app).status_code == 302
+    assert any(card["id"] == "chess_programming" and not card["published"]
+               for card in client.get("/data/cartes").json)
+    for language, title in (("fr", "Programmation des échecs"), ("en", "Chess Programming")):
+        response = client.get(path, query_string={"lang": language})
+        assert response.status_code == 200
+        assert title in response.get_data(as_text=True)

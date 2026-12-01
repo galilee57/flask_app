@@ -380,5 +380,21 @@
         "ai"
     ],
     "resources": []
+},
+{
+    "id": "chess_programming",
+    "made_by": "Human made",
+    "titre": {
+        "fr": "Programmation des échecs",
+        "en": "Chess Programming"
+    },
+    "description": {
+        "fr": "Projet de programmation autour du jeu d’échecs.",
+        "en": "A programming project about chess."
+    },
+    "published": false,
+    "image": "projectProgram.jpg",
+    "categories": [],
+    "resources": []
 }
 ]

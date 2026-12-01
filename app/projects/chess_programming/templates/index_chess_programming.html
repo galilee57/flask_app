@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t(project_card.titre) }}{% endblock %}
+
+{% block content %}
+  {% set title = t(project_card.titre) %}
+  {% set info_path = "docs/projects/chess_programming" %}
+  <div class="p-4 sm:p-8">
+    {% call hero(title, heading=True) %}
+      {{ info_modal(
+        id="chess-programming-info",
+        title=md_meta_i18n(info_path, "title", default=title),
+        text=md_page_i18n(info_path),
+        button_label=t({"fr": "Infos", "en": "Info"}),
+        close_label=t({"fr": "Fermer", "en": "Close"})
+      ) }}
+    {% endcall %}
+  </div>
+{% endblock %}
