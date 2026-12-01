@@ -42,6 +42,7 @@ def semantic_search():
     request.max_content_length = 4096
     query = request.form.get("query", "").strip()
     results = []
+    match_count = None
     notice = None
     status = 200
     if not 1 <= len(query) <= public_search.MAX_QUERY:
@@ -50,17 +51,21 @@ def semantic_search():
         try:
             decision = public_search.admit(public_search.visitor_ip())
             if decision == "accepted":
-                results = public_search.search(query, g.lang)
+                counted = public_search.count_question_sources(query, g.lang)
+                if counted is None:
+                    results = public_search.search(query, g.lang)
+                else:
+                    results, match_count = counted, len(counted)
             else:
                 notice = decision
                 status = {"blocked": 403, "quota": 429, "daily_quota": 429, "budget": 429, "disabled": 503}[decision]
         except (ValueError, RagError, SQLAlchemyError):
             db.session.rollback()
             notice, status = "unavailable", 503
-    constructed = public_search.write_summary(query, results, g.lang)
+    constructed = public_search.write_summary(query, results[:12], g.lang)
     response = make_response(render_catalogue(
         search_enabled=True, search_query=query[:public_search.MAX_QUERY],
-        search_results=results, search_notice=notice,
+        search_results=results, search_notice=notice, search_match_count=match_count,
         constructed_summary=constructed,
         cited_projects=sum(result.get("kind") == "project" for result in results),
         search_summary=None if constructed else public_search.summarize_results(query, results),

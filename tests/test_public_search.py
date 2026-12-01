@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -74,6 +75,8 @@ def test_public_search_returns_only_current_public_excerpts(app, monkeypatch, tm
         sources = public_search.search("Quels projets utilisent Python ?", "fr")
         assert sources and any("maintenance industrielle" in source["text"] for source in sources)
         assert any(source["url"].startswith("/realizations/projects/one") for source in sources)
+        skills_sources = public_search.search("Quelles compétences en Python ont été développées ?", "fr")
+        assert any("maintenance industrielle" in source["text"] for source in skills_sources)
         monkeypatch.setattr(rag, "realization_documents", lambda lang: iter(()))
         with pytest.raises(rag.RagError, match="index"):
             public_search.search("Python", "fr")
@@ -156,6 +159,7 @@ def test_summary_precedes_references_and_stays_within_word_limit(app, client, mo
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert html.index('id="search-summary"') < html.index('id="search-references"')
+    assert "Extraits pertinents" in html
     assert 'href="#search-reference-1"' in html
 
     summary = public_search.summarize_results("Python", results)
@@ -182,9 +186,11 @@ def test_constructed_summary_requires_valid_references_and_bounded_output(
     sources = [{"title": "Atelier", "kind_label": "Projet", "text": "Python automatise les mesures."}]
     assert public_search.write_summary("Capitale", [], "fr") is None
     post.assert_not_called()
-    answer.return_value = "Python sert à automatiser les mesures [1]."
+    answer.return_value = json.dumps({"paragraphs": [
+        {"text": "Python sert à automatiser les mesures.", "references": [1, 1]},
+    ]})
     assert public_search.write_summary("Python", sources, "fr") == [
-        [("Python sert à automatiser les mesures ", 1), (".", None)]
+        [("Python sert à automatiser les mesures. ", None), ("", 1)]
     ]
     assert post.call_args.args == (endpoint,)
     assert post.call_args.kwargs["json"]["model"] == model
@@ -192,8 +198,9 @@ def test_constructed_summary_requires_valid_references_and_bounded_output(
     assert post.call_args.kwargs["headers"].get("Authorization") == (
         "Bearer test-key" if provider == "openai" else None
     )
-    for invalid in ("Long " * 401 + "[1]", "Référence inconnue [2].", "Sans référence."):
-        answer.return_value = invalid
+    assert post.call_args.kwargs["json"]["response_format"]["type"] == "json_schema"
+    for text, references in (("Long " * 401, [1]), ("Référence inconnue", [2]), ("Sans référence", [])):
+        answer.return_value = json.dumps({"paragraphs": [{"text": text, "references": references}]})
         assert public_search.write_summary("Python", sources, "fr") is None
 
 
@@ -224,3 +231,88 @@ def test_search_panel_can_be_folded_and_reset_without_a_new_search(
     assert 'value="Python"' not in cleared
     assert 'id="search-summary"' not in cleared
     search.assert_called_once_with("Python", language)
+
+
+@pytest.mark.parametrize("language, query, expected_kind", [
+    ("fr", "Quels compétences sont développées ?", None),
+    ("en", "What skills have been developed?", None),
+    ("fr", "Quelles formations techniques ont été obtenues ?", "education"),
+    ("en", "What technical training was completed?", "education"),
+    ("fr", "Quelles expériences professionnelles a-t-il ?", "experience"),
+    ("en", "What are his hobbies?", "hobby"),
+])
+def test_overview_uses_public_catalogue_metadata(app, language, query, expected_kind, monkeypatch):
+    from app.core import rag
+    from app.realizations import public_search
+
+    embed = Mock(side_effect=AssertionError("An overview can use catalogue metadata directly"))
+    monkeypatch.setattr(rag, "embed", embed)
+    with app.test_request_context():
+        sources = public_search.search(query, language)
+    assert sources and all(row["url"].startswith("/realizations/") for row in sources)
+    if expected_kind:
+        assert all(row["kind"] == expected_kind for row in sources)
+    if expected_kind == "education":
+        assert {"F001", "F003", "F014"} <= {row["project_id"] for row in sources}
+        assert not {"F004", "F006", "PP014"} & {row["project_id"] for row in sources}
+    if expected_kind is None:
+        assert len({row["kind"] for row in sources}) == 4
+        assert all(row["skills"] for row in sources)
+    embed.assert_not_called()
+
+
+@pytest.mark.parametrize("query,language", [
+    ("Quelles sont les compétences nécessaires pour coloniser Mars ?", "fr"),
+    ("What is the capital of Germany?", "en"),
+])
+def test_overview_vocabulary_does_not_admit_unrelated_questions(app, query, language, monkeypatch):
+    from app.core import rag
+    from app.realizations import public_search
+
+    monkeypatch.setattr(rag, "load_passage_index", Mock(return_value=([], None)))
+    embed = Mock(side_effect=AssertionError("No matching public source"))
+    monkeypatch.setattr(rag, "embed", embed)
+    assert public_search.search(query, language) == []
+    embed.assert_not_called()
+
+
+@pytest.mark.parametrize("language, query", [
+    ("fr", "Quelles sont les compétences en rapport avec la psychologie ?"),
+    ("en", "What skills are related to psychology?"),
+])
+def test_psychology_questions_find_the_public_degree(app, language, query, monkeypatch):
+    import numpy as np
+
+    from app.core import rag
+    from app.realizations import public_search
+
+    degree = next(document for document in public_search.public_documents()
+                  if document["project_id"] == "PP014" and document["language"] == language)
+    chunks = list(rag.project_passages(degree))
+    vectors = np.ones((len(chunks), 1))
+    monkeypatch.setattr(rag, "load_passage_index", Mock(return_value=(chunks, vectors)))
+    monkeypatch.setattr(rag, "embed", Mock(return_value=np.ones((1, 1))))
+
+    with app.test_request_context():
+        sources = public_search.search(query, language)
+    assert any(source["project_id"] == "PP014" and source["kind"] == "education" for source in sources)
+
+
+@pytest.mark.parametrize("language, query", [
+    ("fr", "combien de projets de nettoyage ?"),
+    ("en", "how many cleaning projects?"),
+])
+def test_count_question_counts_distinct_public_entries(app, client, language, query, monkeypatch):
+    from app.core import rag
+    from app.realizations import public_search
+
+    public_search.set_enabled(True)
+    embed = Mock(side_effect=AssertionError("Exact counts do not need embeddings"))
+    monkeypatch.setattr(rag, "embed", embed)
+    response = client.post(f"/realizations/search?lang={language}", data={"query": query})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'id="search-match-count"' in html
+    assert "/realizations/projects/p015" in html
+    assert "/realizations/projects/p060" in html
+    embed.assert_not_called()

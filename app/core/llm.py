@@ -26,12 +26,13 @@ class LLMError(Exception):
     pass
 
 
-def chat_completion(messages, *, tools=None, max_completion_tokens=512):
+def chat_completion(messages, *, tools=None, max_completion_tokens=512, response_format=None):
     """Return the assistant message, including any tool calls for the caller."""
-    return _chat_choice(messages, tools=tools, max_completion_tokens=max_completion_tokens)["message"]
+    return _chat_choice(messages, tools=tools, max_completion_tokens=max_completion_tokens,
+                        response_format=response_format)["message"]
 
 
-def _chat_choice(messages, *, tools=None, max_completion_tokens):
+def _chat_choice(messages, *, tools=None, max_completion_tokens, response_format=None):
     config = current_app.config
     provider = config["LLM_PROVIDER"]
     headers = {}
@@ -54,6 +55,8 @@ def _chat_choice(messages, *, tools=None, max_completion_tokens):
     }
     if tools:
         payload["tools"] = tools
+    if response_format:
+        payload["response_format"] = response_format
     try:
         response = requests.post(
             base_url.rstrip("/") + "/chat/completions",
