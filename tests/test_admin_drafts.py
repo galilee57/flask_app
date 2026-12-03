@@ -103,12 +103,17 @@ def test_published_controls_both_project_lists(client, app):
 
 def test_chess_programming_draft_is_available_in_bilingual_admin_lab(client, app):
     path = "/projects/chess_programming/"
+    thumbnail = "/static/images/chess-programming.webp"
     assert client.get(path).status_code == 404
+    assert client.get(thumbnail).status_code == 404
     assert all(card["id"] != "chess_programming" for card in client.get("/data/cartes").json)
 
     assert login(client, app).status_code == 302
-    assert any(card["id"] == "chess_programming" and not card["published"]
-               for card in client.get("/data/cartes").json)
+    card = next(card for card in client.get("/data/cartes").json if card["id"] == "chess_programming")
+    assert not card["published"]
+    assert card["image"] == "chess-programming.webp"
+    image = client.get(thumbnail)
+    assert image.status_code == 200 and image.mimetype == "image/webp"
     for language, title in (("fr", "Programmation des échecs"), ("en", "Chess Programming")):
         response = client.get(path, query_string={"lang": language})
         assert response.status_code == 200
