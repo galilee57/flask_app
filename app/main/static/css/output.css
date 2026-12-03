@@ -3113,7 +3113,7 @@
 .realizations-prose p {
   margin-block: calc(var(--spacing) * 4);
 }
-.realizations-prose h3 {
+.realizations-prose h2, .realizations-prose h3 {
   margin-top: calc(var(--spacing) * 7);
   margin-bottom: calc(var(--spacing) * 3);
   font-size: var(--text-xl);
@@ -3121,6 +3121,9 @@
   --tw-font-weight: var(--font-weight-semibold);
   font-weight: var(--font-weight-semibold);
   color: var(--color-primary-800);
+}
+.realizations-prose > :first-child {
+  margin-top: calc(var(--spacing) * 0);
 }
 .realizations-prose ul {
   margin-block: calc(var(--spacing) * 4);

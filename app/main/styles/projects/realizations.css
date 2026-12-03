@@ -45,8 +45,12 @@
 .realizations-prose p {
   @apply my-4;
 }
+.realizations-prose h2,
 .realizations-prose h3 {
   @apply mb-3 mt-7 text-xl font-semibold text-primary-800;
+}
+.realizations-prose > :first-child {
+  @apply mt-0;
 }
 .realizations-prose ul {
   @apply my-4 list-disc space-y-2 pl-5;

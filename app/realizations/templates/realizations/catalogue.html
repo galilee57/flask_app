@@ -12,7 +12,14 @@
       {{ hero(t({'fr': 'Projets & réalisations', 'en': 'Projects & work'}), t({'fr': 'Comprendre un problème, construire une solution et la faire fonctionner.', 'en': 'Understand a problem, build a solution and make it work.'}), heading=True) }}
       <div class="flex flex-wrap items-center gap-3">
         {{ button(t({'fr': 'Explorer les projets', 'en': 'Explore projects'}), href='#catalogue') }}
-        {{ info_modal('realizations-info', t({'fr': 'À propos de cette sélection', 'en': 'About this selection'}), md_html_i18n('docs/projects/realizations') | striptags, button_label=t({'fr': 'À propos', 'en': 'About'}), close_label=t({'fr': 'Fermer', 'en': 'Close'})) }}
+        {{ info_modal(
+          'realizations-info',
+          t({'fr': 'À propos de cette sélection', 'en': 'About this selection'}),
+          md_html_i18n('docs/projects/realizations') | safe,
+          button_label=t({'fr': 'À propos', 'en': 'About'}),
+          close_label=t({'fr': 'Fermer', 'en': 'Close'}),
+          body_class='realizations-prose'
+        ) }}
       </div>
     </div>
     <aside class="rounded-3xl border border-secondary-200 bg-secondary-50 p-6 sm:p-8">

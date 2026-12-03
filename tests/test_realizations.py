@@ -51,6 +51,23 @@ def test_public_catalogue_includes_reviewed_studies(client, language):
     assert '"Pro", "en": "Skills"' not in html
 
 
+@pytest.mark.parametrize('language, heading', [
+    ('fr', 'Relier mes compétences à des réalisations concrètes'),
+    ('en', 'Connecting my skills to real projects'),
+])
+def test_catalogue_info_preserves_markdown_structure(client, language, heading):
+    response = client.get('/realizations/', query_string={'lang': language})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    dialog = html.split('id="realizations-info-dialog"', 1)[1].split('</script>', 1)[0]
+    headings = re.findall(r'<h2 id="[^"]+">(.*?)</h2>', dialog)
+    assert len(headings) == 4
+    assert headings[0] == heading
+    assert len(re.findall(r'<p>', dialog)) >= 4
+    assert re.search(r'<ol>\s*<li>.*?</ol>', dialog, re.DOTALL)
+    assert '<em>pooling</em>' in dialog
+
+
 @pytest.mark.parametrize('query,expected', [
     ({'view': 'personal'}, 32),
     ({'view': 'professional'}, 68),
