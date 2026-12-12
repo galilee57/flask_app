@@ -38,3 +38,5 @@ WTForms==3.2.2
 # Dependencies required on Python 3.10 / Linux.
 greenlet==3.2.5
 tomli==2.4.1
+
+nh3==0.3.8

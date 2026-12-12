@@ -11,3 +11,9 @@ accesslog = "-"
 errorlog = "-"
 # Trust the forwarded scheme only when the hosting proxy is known.
 forwarded_allow_ips = os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1,::1")
+
+
+def post_worker_init(worker):
+    from app.realizations.reindex import start
+
+    start(worker.wsgi)

@@ -99,3 +99,49 @@ def test_build_if_stale_reuses_index_and_rebuilds_when_document_changes(app, tmp
         build_index(if_stale=True)
         assert embed.call_count == 2
         assert "Edited" in app.config["RAG_INDEX_PATH"].read_text()
+
+
+def test_published_realization_updates_both_indexes_and_keeps_case_url(app, monkeypatch, tmp_path):
+    import json
+
+    from app.core import rag
+    from app.realizations.reindex import rebuild_if_changed
+
+    app.config.update(RAG_INDEX_PATH=tmp_path / "rag.json",
+                      PRO_SEARCH_INDEX_PATH=tmp_path / "public.json")
+
+    published = {"body": "Texte initial du projet."}
+
+    def sources(language):
+        if language != "fr":
+            return {}
+        return {("p001", "long", "fr"): ("Projet P001", "Résumé", published["body"])}
+
+    embeddings = []
+
+    def embed(texts):
+        embeddings.append(texts)
+        return np.tile(np.array([[1., 0.]]), (len(texts), 1))
+
+    monkeypatch.setattr("app.realizations.content.published_sources", sources)
+    monkeypatch.setattr(rag, "embed", embed)
+
+    def fingerprints():
+        return {path.name: json.loads(path.read_text())["fingerprint"]
+                for path in tmp_path.glob("*.json")}
+
+    rebuild_if_changed()
+    initial = fingerprints()
+    assert len(initial) == 2
+    calls = len(embeddings)
+    rebuild_if_changed()
+    assert len(embeddings) == calls
+    assert fingerprints() == initial
+    published["body"] = "Texte publié après modification."
+    rebuild_if_changed()
+    assert fingerprints().keys() == initial.keys()
+    assert all(value != initial[name] for name, value in fingerprints().items())
+    assert len(embeddings) > calls
+    response = app.test_client().get("/realizations/projects/p001?lang=fr")
+    assert response.status_code == 200
+    assert published["body"].encode() in response.data

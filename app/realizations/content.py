@@ -8,6 +8,8 @@ import frontmatter
 import yaml
 from markdown import markdown
 
+from .shared_sources import published_sources, sanitize_rendered_markdown
+
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "main/content/docs/realizations"
 IMAGE_MANIFEST = Path(__file__).resolve().parent / "static/images/responsive/manifest.json"
@@ -33,6 +35,7 @@ def load_projects(language):
     """Read on each request so Markdown edits need no application restart."""
     skill_registry = yaml.safe_load((CONTENT_DIR / "skills.yml").read_text(encoding="utf-8"))
     image_manifest = json.loads(IMAGE_MANIFEST.read_text()) if IMAGE_MANIFEST.exists() else {}
+    overrides = published_sources(language)
     projects = []
     for source_path in sorted(CONTENT_DIR.glob("*.fr.md")):
         if ".short." in source_path.name:
@@ -73,6 +76,10 @@ def load_projects(language):
             skill_registry.get(skill, {}).get(language, skill)
             for skill in project["skills"]
         ]
+        published = overrides.get((slug, version, source_language))
+        if published is not None:
+            project.update(zip(("title", "summary", "body"), published))
+            project["shared_source"] = True
         projects.append(project)
     return sorted(projects, key=_catalogue_order)
 
@@ -119,6 +126,10 @@ def catalogue_context(language, args):
 
 def case_sections(project):
     """Keep source order and inline media; render one shared Jinja layout."""
+    def render_body(text):
+        html = markdown(text, extensions=["extra"])
+        return sanitize_rendered_markdown(html) if project.get("shared_source") else html
+
     images = {image["id"]: image for image in project["images"]}
     body = re.sub(r"^# [^\n]+\n", "", project["body"], count=1)
     sections = []
@@ -134,7 +145,7 @@ def case_sections(project):
         sections.append({
             "id": "introduction",
             "title": "About the project" if project["language"] == "en" else "À propos du projet",
-            "blocks": [{"html": markdown(introduction, extensions=["extra"])}],
+            "blocks": [{"html": render_body(introduction)}],
         })
     for number in range(1, len(parts), 2):
         title, content = parts[number], parts[number + 1]
@@ -149,7 +160,7 @@ def case_sections(project):
             else:
                 fragment = re.sub(r"<!--[\s\S]*?-->", "", fragment).strip()
                 if fragment:
-                    blocks.append({"html": markdown(fragment, extensions=["extra"])})
+                    blocks.append({"html": render_body(fragment)})
         sections.append({"id": f"section-{len(sections) + 1}", "title": title, "blocks": blocks})
     remaining = []
     for key, image in images.items():
