@@ -75,6 +75,11 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [[ "${PA_STAGING_DOMAIN,,}" != "staging-galilee57.pythonanywhere.com" ]]; then
+            echo "Unexpected PythonAnywhere staging domain; deployment stopped." >&2
+            exit 1
+          fi
+
           webapp_config="$(curl --fail-with-body --silent --show-error \
             "https://${PA_HOST}/api/v0/user/${PA_USERNAME}/webapps/${PA_STAGING_DOMAIN}/" \
             -H "Authorization: Token ${PA_API_TOKEN}")"
@@ -86,17 +91,31 @@ jobs:
             '.virtualenv_path | select(type == "string" and length > 0)' \
             <<<"${webapp_config}")"
 
-          production_config="$(curl --fail-with-body --silent --show-error \
+          production_config_file="$(mktemp)"
+          trap 'unlink "${production_config_file}"' EXIT
+          production_status="$(curl --silent --show-error \
+            --output "${production_config_file}" --write-out '%{http_code}' \
             "https://${PA_HOST}/api/v0/user/${PA_USERNAME}/webapps/${PA_PRODUCTION_DOMAIN}/" \
             -H "Authorization: Token ${PA_API_TOKEN}")"
-          production_app_dir="$(jq --raw-output --exit-status \
-            '.source_directory | select(type == "string" and length > 0)' \
-            <<<"${production_config}")"
 
-          if [[ "${app_dir}" == "${production_app_dir}" ]]; then
-            echo "Staging and production share the same source directory; deployment stopped." >&2
-            exit 1
-          fi
+          case "${production_status}" in
+            200)
+              production_app_dir="$(jq --raw-output --exit-status \
+                '.source_directory | select(type == "string" and length > 0)' \
+                "${production_config_file}")"
+              if [[ "${app_dir}" == "${production_app_dir}" ]]; then
+                echo "Staging and production share the same source directory; deployment stopped." >&2
+                exit 1
+              fi
+              ;;
+            404)
+              echo "The legacy PythonAnywhere app is absent. Continuing with the verified staging domain."
+              ;;
+            *)
+              echo "Could not verify the legacy PythonAnywhere app (HTTP ${production_status}); deployment stopped." >&2
+              exit 1
+              ;;
+          esac
 
           printf 'app_dir=%s\n' "${app_dir}" >> "${GITHUB_OUTPUT}"
           printf 'virtualenv_dir=%s\n' "${virtualenv_dir}" >> "${GITHUB_OUTPUT}"
