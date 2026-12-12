@@ -1,18 +1,19 @@
 ---
-eyebrow: De la ligne de production au logiciel
-title: J’aime remonter à l’origine d’un défaut.
+eyebrow: De la ligne de production au digital
+title: J'aime résoudre des problèmes concrets en équipe.
 skills:
   - Qualité et procédés
+  - Management
   - Analyse de données industrielles
-  - Développement Python et Flask
+  - Développement Python et Rust
   - Conception d’agents IA
 highlights:
   - value: 30+
-    label: problématiques qualité étudiées avec le machine learning
-  - value: Multisite
-    label: déploiement d’une plateforme de maîtrise statistique des procédés
-  - value: Prototype
-    label: agents IA pour documenter des règles métier Java
+    label: études qualité avec le machine learning
+  - value: Management
+    label: opérationnel, support, projet, data
+  - value: Prototype et mise en production
+    label: agents IA, API, flux no-code, Fablab, AppStore
 position:
   period: Depuis 2022
   title: Manager Support Big Data Qualité
@@ -32,4 +33,4 @@ projects:
     description: Concevoir un prototype pour rendre lisibles les règles d’un système historique.
 ---
 
-Où les défauts se concentrent-ils ? Que s’est-il passé en amont ? Ces questions m’ont mené des procédés à la data, puis au développement d’outils web et à la conception d’agents IA.
+Comment réussir collectivement ? Comment améliorer les pratiques et les procédés en écoutant les gens de terrain ? Comment mettre l'humain au centre de la révolution digitale et agentique ? Ces questions m'ont mené de la fabrication aux procédés puis à la data, du développement d’outils web à la conception d’agents IA.

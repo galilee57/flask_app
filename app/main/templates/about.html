@@ -26,15 +26,15 @@
         {% endif %}
       </div>
       <figure class="m-0 max-w-lg">
-        <div class="grid grid-cols-12 gap-1 rounded-xl border border-primary-100 bg-white p-3 sm:gap-1.5 sm:p-4" aria-hidden="true">
-          {% for cell in range(72) %}
-            {% set dx = cell % 12 - 7 %}
-            {% set dy = cell // 12 - 2 %}
-            {% set density = 8 + (cell * 17) % 13 + [0, 76 - 21 * (dx * dx + dy * dy) ** 0.5] | max %}
-            <span class="aspect-square rounded-xs bg-primary-600" style="opacity: {{ density / 100 }}"></span>
-          {% endfor %}
-        </div>
-        <figcaption class="mt-2 text-sm text-primary-800">{{ t({"fr": "Carte de défauts · illustration", "en": "Defect map · illustration"}) }}</figcaption>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)"
+                  srcset="{{ url_for('static', filename='images/about-parcours.webp') }}">
+          <img class="block h-auto w-full rounded-xl border border-primary-100"
+               src="{{ url_for('static', filename='images/about-parcours-anime.webp') }}"
+               width="400" height="250"
+               alt="{{ t({'fr': 'Illustrations du parcours : chantier industriel, management de production, contrôle qualité et analyse de données.', 'en': 'Illustrations of the career path: industrial fieldwork, production management, quality control, and data analysis.'}) }}">
+        </picture>
+        <figcaption class="mt-2 text-sm text-primary-800">{{ t({"fr": "Du terrain à la data, en passant par le management et la qualité", "en": "From fieldwork to data, through management and quality"}) }}</figcaption>
       </figure>
     </section>
 

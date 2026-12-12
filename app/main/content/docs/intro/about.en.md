@@ -1,18 +1,19 @@
 ---
-eyebrow: From the production line to the software
-title: I like tracing defects back to their source.
+eyebrow: From the production floor to digital tools
+title: I enjoy solving real problems with a team.
 skills:
   - Quality and process engineering
+  - Management
   - Industrial data analysis
-  - Python and Flask development
+  - Python and Rust development
   - AI agent design
 highlights:
   - value: 30+
-    label: industrial quality problems explored with machine learning
-  - value: Multi-site
-    label: statistical process control platform rollout
-  - value: Prototype
-    label: AI agents for documenting legacy Java business rules
+    label: quality studies using machine learning
+  - value: Management
+    label: operations, support, projects, and data
+  - value: Prototyping and deployment
+    label: AI agents, APIs, no-code workflows, Fab Lab, App Store
 position:
   period: Since 2022
   title: Big Data Support Manager, Quality
@@ -32,4 +33,4 @@ projects:
     description: Designing a prototype to explain the rules in a legacy system.
 ---
 
-Where do the defects cluster? What happened upstream? Those questions took me from process engineering to data analysis, then to building web tools and designing AI agents.
+How can we succeed as a team? How can we improve the way we work and how our processes run by listening to people on the production floor? How can we put people at the center of the shift to digital tools and AI agents? These questions have taken me from manufacturing through process engineering to data, and from building web tools to designing AI agents.
