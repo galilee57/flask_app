@@ -1,5 +1,6 @@
 """Central registry of application blueprints."""
 from collections.abc import Iterable
+import os
 from typing import NamedTuple
 
 from flask import Blueprint, Flask
@@ -78,6 +79,8 @@ def register_blueprints(app: Flask) -> None:
     from app.projects.musculation import models as _muscu_models
 
     for registration in iter_blueprints():
+        if registration.blueprint is positioning_bp and os.getenv("POSITIONING_HUB_ORIGIN"):
+            continue
         app.register_blueprint(
             registration.blueprint, url_prefix=registration.url_prefix
         )

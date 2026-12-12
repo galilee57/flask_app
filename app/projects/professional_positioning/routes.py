@@ -1,4 +1,7 @@
+import os
 from uuid import uuid4
+
+import psycopg
 from flask import abort, jsonify, render_template, request, session, url_for
 from app.core.admin import is_admin
 from app.core.security import require_admin_api_token
@@ -192,11 +195,21 @@ def withdraw(identifier):
 
 @public_bp.get("/<identifier>")
 def infographic(identifier):
-    item = db.get_or_404(PublicSnapshot, identifier)
-    if item.published_at is None:
-        abort(404)
-    # Public rendering receives sanitized fields only, never a source ORM object.
-    return render_template("positioning_snapshot.html", payload=item.payload, criteria=CRITERIA[item.payload["role"]], roles=ROLES, preview=False)
+    if os.getenv("POSITIONING_HUB_ORIGIN"):
+        with psycopg.connect(os.environ["CATALOG_READER_DATABASE_URL"], connect_timeout=3) as connection:
+            row = connection.execute(
+                "SELECT payload FROM publication.positioning_infographic WHERE id = %s",
+                (identifier,),
+            ).fetchone()
+        if row is None:
+            abort(404)
+        payload = row[0]
+    else:
+        item = db.get_or_404(PublicSnapshot, identifier)
+        if item.published_at is None:
+            abort(404)
+        payload = item.payload
+    return render_template("positioning_snapshot.html", payload=payload, criteria=CRITERIA[payload["role"]], roles=ROLES, preview=False)
 
 
 @public_bp.after_request

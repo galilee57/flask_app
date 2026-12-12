@@ -96,3 +96,12 @@ def test_languages_roles_validation_and_edit_invalidates_verification(client, ap
     assert client.post(route, json=payload, headers=admin_headers).json['id'] == aid
     with app.app_context():
         assert db.session.get(Assessment, aid).verified_at is None
+
+
+def test_split_mode_preserves_public_route_without_registering_private_module(monkeypatch):
+    from app import create_app
+
+    monkeypatch.setenv("POSITIONING_HUB_ORIGIN", "https://hub.example.org")
+    split = create_app("testing")
+    assert "/positioning/<identifier>" in {rule.rule for rule in split.url_map.iter_rules()}
+    assert "professional_positioning" not in split.blueprints
