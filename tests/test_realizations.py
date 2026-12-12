@@ -224,7 +224,7 @@ def test_imported_case_uses_translated_english_source(admin_client):
 
 def test_imported_studies_have_visible_sections_and_local_media():
     projects = [p for p in content.load_projects('fr') if p['detail']]
-    assert len(projects) == 96
+    assert len(projects) == 97
     for project in projects:
         sections = content.case_sections(project)
         assert any(block.get('html') for section in sections for block in section['blocks'])
