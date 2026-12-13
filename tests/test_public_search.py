@@ -317,3 +317,36 @@ def test_count_question_counts_distinct_public_entries(app, client, language, qu
     assert "/realizations/projects/p015" in html
     assert "/realizations/projects/p060" in html
     embed.assert_not_called()
+
+
+@pytest.mark.parametrize(("language", "question", "title"), [
+    ("fr", "Quelles solutions d’IA as-tu conçues ?", "Documenter un système avec des agents IA"),
+    ("en", "What AI solutions have you designed?", "Documenting a legacy system with AI agents"),
+])
+def test_ai_suggestion_retrieves_professional_ai_source(app, monkeypatch, tmp_path, language, question, title):
+    import numpy as np
+    from app.core import rag
+    from app.realizations import public_search
+
+    def documents(lang):
+        if lang == language:
+            entry = {
+                "project_id": "P065", "slug": "p065", "title": title,
+                "language": lang, "summary": title, "body": "",
+                "source": "case", "kind": "project", "kind_label": "Project",
+                "skills": {},
+            }
+            yield entry
+            yield {**entry, "project_id": "PP015", "slug": "pp015"}
+            yield {**entry, "project_id": "P001", "slug": "p001",
+                   "title": "Maintenance", "summary": "Industrial maintenance"}
+
+    monkeypatch.setattr(rag, "realization_documents", documents)
+    monkeypatch.setattr(rag, "embed", lambda texts: np.array([[1.0, 0.0] for _ in texts]))
+    app.config["PRO_SEARCH_INDEX_PATH"] = str(tmp_path / "public.json")
+
+    result = app.test_cli_runner().invoke(args=["pro-search-index"])
+    assert result.exit_code == 0, result.output
+    with app.test_request_context():
+        sources = public_search.search(question, language, project_ids={"P065", "P001"})
+    assert [source["project_id"] for source in sources] == ["P065"]

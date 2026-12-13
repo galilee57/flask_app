@@ -182,6 +182,17 @@ def terms(text):
             if len(word) >= 3 and word not in stop_words}
 
 
+def retrieval_terms(text):
+    from .content import normalize_search_text
+
+    normalized = normalize_search_text(text)
+    normalized = re.sub(
+        r"\b(?:ia|ai|intelligence artificielle|artificial intelligence)\b",
+        "artificial_intelligence", normalized,
+    )
+    return terms(normalized)
+
+
 OVERVIEW_TOPICS = {
     "skills": {"competence", "competences", "skill", "skills", "expertise", "savoir", "faire"},
     "education": {"formation", "formations", "diplome", "diplomes", "certification",
@@ -311,18 +322,21 @@ def search(query, language, *, project_ids=None):
         r"\b(?:en rapport avec|en lien avec|liees? a|lies? a|related to|associated with)\b",
         " ", normalize_search_text(query),
     )
-    question_terms = terms(topic_query)
+    question_terms = retrieval_terms(topic_query)
     scoped_kinds = {kind for kind in ("education", "experience", "hobby")
                     if question_terms & OVERVIEW_TOPICS[kind]}
     removed_words = set().union(*OVERVIEW_TOPICS.values(), OVERVIEW_WORDS)
     query_terms = question_terms - removed_words
+    if "artificial_intelligence" in query_terms:
+        query_terms -= {"solution", "solutions", "concus", "concu", "concue", "concues",
+                        "design", "designed", "you"}
     if not query_terms:
         return []
     minimum_overlap = min(len(query_terms), 2)
     positions = [position for position, row in enumerate(chunks)
                  if row["language"] == language and (not scoped_kinds or row["kind"] in scoped_kinds)
                  and (project_ids is None or row["project_id"] in project_ids)
-                 and len(query_terms & terms(" ".join(
+                 and len(query_terms & retrieval_terms(" ".join(
                      [row["title"], row["section"] or "", row["text"], *row["skills"]]
                  ))) >= minimum_overlap]
     if not positions:
