@@ -260,7 +260,7 @@ def overview_sources(documents, language, topics, technical):
     return sources
 
 
-def count_question_sources(query, language):
+def count_question_sources(query, language, *, project_ids=None):
     from .content import normalize_search_text
 
     question = normalize_search_text(query)
@@ -276,7 +276,8 @@ def count_question_sources(query, language):
 
     matches = []
     for row in public_documents():
-        if row["language"] != language or row["kind"] not in kinds:
+        if (row["language"] != language or row["kind"] not in kinds
+                or (project_ids is not None and row["project_id"] not in project_ids)):
             continue
         passages = list(rag.project_passages(row))
         headline = terms(f"{row['title']} {row['summary']}")
@@ -296,11 +297,12 @@ def count_question_sources(query, language):
     return results
 
 
-def search(query, language):
+def search(query, language, *, project_ids=None):
     documents = public_documents()
     scope = overview_scope(query)
     if scope is not None:
-        return overview_sources(documents, language, *scope)
+        scoped_documents = [row for row in documents if row["project_id"] in project_ids] if project_ids is not None else documents
+        return overview_sources(scoped_documents, language, *scope)
     signature = rag.corpus_fingerprint(documents, rag.embedding_model())
     chunks, vectors = rag.load_passage_index(index_path(), fingerprint=signature)
     from .content import normalize_search_text
@@ -319,6 +321,7 @@ def search(query, language):
     minimum_overlap = min(len(query_terms), 2)
     positions = [position for position, row in enumerate(chunks)
                  if row["language"] == language and (not scoped_kinds or row["kind"] in scoped_kinds)
+                 and (project_ids is None or row["project_id"] in project_ids)
                  and len(query_terms & terms(" ".join(
                      [row["title"], row["section"] or "", row["text"], *row["skills"]]
                  ))) >= minimum_overlap]

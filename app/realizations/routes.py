@@ -6,7 +6,7 @@ from app.core.rag import RagError
 from app.extensions import db
 
 from . import bp, public_search
-from .content import THEMES, case_sections, catalogue_context, load_projects
+from .content import THEMES, case_sections, catalogue_context, load_projects, normalize_search_text
 
 
 LEGACY_SLUGS = {
@@ -22,12 +22,37 @@ LEGACY_SLUGS = {
 
 @bp.route("/")
 def preview():
+    if not any(request.args.get(key) for key in ("q", "view", "theme", "kind")):
+        return redirect(url_for("main.pro", lang=g.lang))
+    return render_catalogue(search_enabled=search_is_enabled())
+
+
+def search_is_enabled():
     try:
-        search_enabled = public_search.enabled()
+        return public_search.enabled()
     except SQLAlchemyError:
         db.session.rollback()
-        search_enabled = False
-    return render_catalogue(search_enabled=search_enabled)
+        return False
+
+
+def professional_projects():
+    return [project for project in load_projects(g.lang)
+            if project["origin"] == "professional" and project.get("published", True)]
+
+
+def render_pro(**search_context):
+    query = request.args.get("q", "").strip()[:200]
+    words = normalize_search_text(query).split()
+    projects = professional_projects() if words or search_context.get("search_results") else []
+    matches = [
+        project for project in projects
+        if all(word in normalize_search_text(" ".join([
+            project["id"], project["title"], project["summary"], *project["skill_labels"],
+        ])) for word in words)
+    ] if words else []
+    return render_template("realizations/pro.html", keyword_query=query,
+                           keyword_results=matches,
+                           pro_projects={project["id"]: project for project in projects}, **search_context)
 
 
 def render_catalogue(**search_context):
@@ -36,7 +61,7 @@ def render_catalogue(**search_context):
 
 
 @bp.post("/search")
-def semantic_search():
+def semantic_search(professional_only=False):
     if request.headers.get("Sec-Fetch-Site") == "cross-site":
         abort(403)
     request.max_content_length = 4096
@@ -51,9 +76,10 @@ def semantic_search():
         try:
             decision = public_search.admit(public_search.visitor_ip())
             if decision == "accepted":
-                counted = public_search.count_question_sources(query, g.lang)
+                scope = {"project_ids": {project["id"] for project in professional_projects()}} if professional_only else {}
+                counted = public_search.count_question_sources(query, g.lang, **scope)
                 if counted is None:
-                    results = public_search.search(query, g.lang)
+                    results = public_search.search(query, g.lang, **scope)
                 else:
                     results, match_count = counted, len(counted)
             else:
@@ -63,7 +89,8 @@ def semantic_search():
             db.session.rollback()
             notice, status = "unavailable", 503
     constructed = public_search.write_summary(query, results[:12], g.lang)
-    response = make_response(render_catalogue(
+    render = render_pro if professional_only else render_catalogue
+    response = make_response(render(
         search_enabled=True, search_query=query[:public_search.MAX_QUERY],
         search_results=results, search_notice=notice, search_match_count=match_count,
         constructed_summary=constructed,

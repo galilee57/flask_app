@@ -110,7 +110,7 @@ def test_admin_controls_require_session_csrf_and_token(app, client, admin_header
                        headers=admin_headers).status_code == 303
     assert client.post(url, data={"action": "disable", "csrf_token": csrf},
                        headers=admin_headers).status_code == 303
-    assert client.get("/realizations/").status_code == 200
+    assert client.get("/realizations/?view=all").status_code == 200
     assert client.post("/realizations/search", data={"query": "Python"}).status_code == 503
 
 
@@ -222,8 +222,9 @@ def test_search_panel_can_be_folded_and_reset_without_a_new_search(
     html = response.get_data(as_text=True)
     assert '<details id="semantic-search" open' in html
     assert fold_label in html and unfold_label in html
-    reset_url = f"/realizations/?lang={language}#semantic-search"
-    assert f'href="{reset_url}"' in html
+    reset_url = f"/realizations/?view=all&lang={language}#semantic-search"
+    escaped_reset_url = reset_url.replace("&", "&amp;")
+    assert f'href="{escaped_reset_url}"' in html
     assert reset_label in html
     assert 'id="search-summary"' in html
 

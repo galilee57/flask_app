@@ -56,7 +56,7 @@ def test_public_catalogue_includes_reviewed_studies(client, language):
     ('en', 'Connecting my skills to real projects'),
 ])
 def test_catalogue_info_preserves_markdown_structure(client, language, heading):
-    response = client.get('/realizations/', query_string={'lang': language})
+    response = client.get('/realizations/', query_string={'lang': language, 'view': 'all'})
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     dialog = html.split('id="realizations-info-dialog"', 1)[1].split('</script>', 1)[0]
@@ -131,11 +131,11 @@ def test_markdown_edits_update_cards_and_case_without_restart(admin_client, tmp_
     (tmp_path / source.name).write_text(frontmatter.dumps(post), encoding='utf-8')
     (tmp_path / 'skills.yml').write_text((content.CONTENT_DIR / 'skills.yml').read_text(), encoding='utf-8')
     monkeypatch.setattr(content, 'CONTENT_DIR', tmp_path)
-    for path in ['/realizations/', '/realizations/projects/pp002']:
+    for path in ['/realizations/?view=all', '/realizations/projects/pp002']:
         html = admin_client.get(path).get_data(as_text=True)
         assert post['title'] in html
         assert post['summary'] in html
-    catalogue = admin_client.get('/realizations/').get_data(as_text=True)
+    catalogue = admin_client.get('/realizations/?view=all').get_data(as_text=True)
     assert 'data-skills="agentic_ai"' in catalogue
     assert 'data-year="2030"' in catalogue
     assert 'IA agentique' in catalogue
@@ -166,16 +166,16 @@ def test_shared_theme_fonts_are_available(admin_client):
         assert len(response.data) > 10000
 
 
-@pytest.mark.parametrize('language,label', [('fr', 'Pro'), ('en', 'Skills')])
+@pytest.mark.parametrize('language,label', [('fr', 'Pro'), ('en', 'Pro')])
 def test_pro_navigation_opens_public_catalogue(client, language, label):
     html = client.get('/', query_string={'lang': language}).get_data(as_text=True)
-    assert len(re.findall(r'<a href="/realizations/"[^>]*>\s*' + label + r'\s*</a>', html)) == 2
+    assert len(re.findall(r'<a href="/pro"[^>]*>\s*' + label + r'\s*</a>', html)) == 2
 
     response = client.get('/experiences_menu', query_string={'lang': language}, follow_redirects=True)
-    assert response.request.path == '/realizations/'
+    assert response.request.path == '/pro'
     assert response.status_code == 200
     assert f'<html lang="{language}">' in response.get_data(as_text=True)
-    assert b'realizations-filters' in response.data
+    assert b'id="pro-search"' in response.data
 
 
 def test_legacy_experiences_remain_accessible(client):
@@ -199,14 +199,14 @@ def test_projects_and_assets_are_public(client, path):
 def test_catalogue_works_after_admin_session_expires(admin_client):
     import time
 
-    response = admin_client.get('/realizations/')
+    response = admin_client.get('/realizations/?view=all')
     assert response.headers['Cache-Control'] == 'private, no-store'
     assert response.headers['X-Robots-Tag'] == 'noindex, nofollow'
     assert b'/admin/llm' in response.data
     assert 'Aperçu projets' not in response.get_data(as_text=True)
     with admin_client.session_transaction() as session:
         session['admin_until'] = time.time() - 1
-    response = admin_client.get('/realizations/')
+    response = admin_client.get('/realizations/?view=all')
     assert response.status_code == 200
     assert b'/admin/llm' not in response.data
 
@@ -290,7 +290,7 @@ def test_display_tag_selects_short_content_without_long_text_or_images(admin_cli
             frontmatter.Post('## Brief overview\n\nSelected short text '+lang, **short)))
     monkeypatch.setattr(content, 'CONTENT_DIR', tmp_path)
     for route in ['/realizations/', '/realizations/projects/case']:
-        response = admin_client.get(route, query_string={'lang': language, 'version': 'long'})
+        response = admin_client.get(route, query_string={'lang': language, 'version': 'long', 'view': 'all'})
         assert response.status_code == 200
         html = response.get_data(as_text=True)
         assert 'Short title '+language in html
@@ -377,7 +377,7 @@ def test_responsive_images_are_public(client, language):
     response = client.get(url)
     assert response.status_code == 200
     assert response.mimetype == 'image/webp'
-    html = client.get('/realizations/', query_string={'lang': language}).get_data(as_text=True)
+    html = client.get('/realizations/', query_string={'lang': language, 'view': 'all'}).get_data(as_text=True)
     assert 'type="image/webp"' in html
     assert url in html
     assert 'decoding="async"' in html

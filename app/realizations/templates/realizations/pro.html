@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "components/typography.html" import hero %}
+{% from "components/ui.html" import button %}
+{% from "realizations/components.html" import compact_project %}
+{% set pro_surface = true %}
+
+{% block title %}Pro · Emmanuel Fix{% endblock %}
+
+{% block content %}
+<div class="realizations mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12 lg:py-16">
+  <header class="realizations-hero">
+    {{ hero("Pro", t({"fr": "Ce que j’ai accompli professionnellement.", "en": "What I’ve accomplished professionally."}), heading=True) }}
+  </header>
+
+  {% include "realizations/semantic_search.html" %}
+
+  <section id="pro-search" class="mt-8 scroll-mt-24" aria-labelledby="pro-search-title">
+    <h2 id="pro-search-title" class="text-xl font-bold text-primary-800">{{ t({"fr": "Explorer", "en": "Explore"}) }}</h2>
+    <form method="get" action="{{ url_for('main.pro') }}#pro-search" class="mt-3 flex flex-wrap items-end gap-3">
+      <input type="hidden" name="lang" value="{{ current_lang() }}">
+      <div class="min-w-0 grow">
+        <label for="pro-query" class="sr-only">{{ t({"fr": "Mot-clé ou compétence", "en": "Keyword or skill"}) }}</label>
+        <input id="pro-query" name="q" type="search" class="realizations-input w-full" maxlength="200" required
+               placeholder="{{ t({'fr': 'Un mot-clé ou une compétence…', 'en': 'A keyword or skill…'}) }}" value="{{ keyword_query }}">
+      </div>
+      {{ button(t({"fr": "Rechercher", "en": "Search"}), variant="third") }}
+    </form>
+    {% if keyword_query %}
+    <div id="pro-search-results" class="mt-4">
+      {% if keyword_results %}
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {% for project in keyword_results %}
+        <li lang="{{ project.language }}">
+          {{ compact_project(project.title, url_for('realizations.case_study', slug=project.slug, lang=current_lang()) if project.detail else none, project) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p role="status">{{ t({"fr": "Aucune réalisation professionnelle trouvée.", "en": "No professional entries found."}) }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -5,7 +5,7 @@
 {% block title %}{{ project.title }} · Emmanuel Fix{% endblock %}
 {% block content %}
 <article data-display-version="{{ project.display_version }}" class="realizations mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
-  <div class="mb-8">{{ button(t({'fr': '← Tous les projets', 'en': '← All projects'}), href=url_for('realizations.preview'), variant='third') }}</div>
+  <div class="mb-8">{{ button(t({'fr': '← Retour à Pro', 'en': '← Back to Pro'}), href=url_for('main.pro'), variant='third') }}</div>
   <header class="realizations-hero max-w-4xl">
     <div class="mb-4">
       {{ kind_badge(project) }}

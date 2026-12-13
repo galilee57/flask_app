@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from flask import abort, current_app, g, jsonify, redirect, render_template, url_for
+from flask import abort, current_app, g, jsonify, redirect, render_template, request, url_for
 from . import bp
 
 
@@ -43,9 +43,19 @@ def about():
     return render_template("about.html")
 
 
+@bp.route("/pro", methods=["GET", "POST"])
+def pro():
+    from app.realizations.routes import render_pro, search_is_enabled, semantic_search
+
+    if request.method == "POST":
+        return semantic_search(professional_only=True)
+    enabled = search_is_enabled()
+    return render_pro(search_enabled=enabled, search_notice=None if enabled else "disabled")
+
+
 @bp.route("/experiences_menu")
 def experiences_menu():
-    return redirect(url_for("realizations.preview", lang=g.lang))
+    return redirect(url_for("main.pro", lang=g.lang))
 
 @bp.route("/exploration")
 def exploration():
