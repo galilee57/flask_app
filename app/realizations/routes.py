@@ -68,6 +68,7 @@ def semantic_search(professional_only=False):
         abort(403)
     request.max_content_length = 4096
     query = request.form.get("query", "").strip()
+    suggested_ids = public_search.suggested_project_ids(query, g.lang) if professional_only else ()
     results = []
     match_count = None
     notice = None
@@ -76,12 +77,12 @@ def semantic_search(professional_only=False):
         notice, status = "invalid", 400
     else:
         try:
-            decision = public_search.admit(public_search.visitor_ip())
+            admit = public_search.admit_suggestion if suggested_ids else public_search.admit
+            decision = admit(public_search.visitor_ip())
             if decision == "accepted":
                 scope = {"project_ids": {project["id"] for project in professional_projects()}} if professional_only else {}
-                suggested = public_search.suggested_sources(query, g.lang, scope["project_ids"]) if professional_only else None
-                if suggested:
-                    results = suggested
+                if suggested_ids:
+                    results = public_search.suggested_sources(g.lang, scope["project_ids"].intersection(suggested_ids))
                 else:
                     counted = public_search.count_question_sources(query, g.lang, **scope)
                     if counted is None:
@@ -94,7 +95,7 @@ def semantic_search(professional_only=False):
         except (ValueError, RagError, SQLAlchemyError):
             db.session.rollback()
             notice, status = "unavailable", 503
-    constructed = public_search.write_summary(query, results[:12], g.lang)
+    constructed = None if suggested_ids else public_search.write_summary(query, results[:12], g.lang)
     render = render_pro if professional_only else render_catalogue
     response = make_response(render(
         search_enabled=True, search_query=query[:public_search.MAX_QUERY],

@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 
 
@@ -51,9 +53,22 @@ def test_pro_rag_is_scoped_to_professional_entries(client, monkeypatch):
 def test_all_dropdown_questions_have_a_cited_answer(client, monkeypatch, language):
     from app.realizations import public_search
 
-    monkeypatch.setattr(public_search, "enabled", lambda: True)
-    monkeypatch.setattr(public_search, "admit", lambda address: "accepted")
+    public_search.set_enabled(True)
+    monkeypatch.setattr(public_search, "time", SimpleNamespace(
+        time=lambda: 1_800_000_005, monotonic=lambda: 100.0,
+    ))
+    monkeypatch.setattr(public_search, "search", lambda *args, **kwargs: [])
     monkeypatch.setattr(public_search, "write_summary", lambda *args: None)
+    for _ in range(5):
+        assert client.post("/pro", data={"query": "Flask"}).status_code == 200
+    assert client.post("/pro", data={"query": "Flask"}).status_code == 429
+    before = public_search.activity()[0].admitted
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("A suggested question used the free-search quota or generation")
+
+    monkeypatch.setattr(public_search, "admit", unexpected_call)
+    monkeypatch.setattr(public_search, "write_summary", unexpected_call)
     response = client.get("/pro", query_string={"lang": language})
     html = response.get_data(as_text=True)
     dropdown = html.split('<select id="suggested-question"', 1)[1].split("</select>", 1)[0]
@@ -69,3 +84,24 @@ def test_all_dropdown_questions_have_a_cited_answer(client, monkeypatch, languag
                 f"/realizations/projects/{project_id.lower()}".encode() in response.data
                 or f"/pro?q={project_id}".encode() in response.data
             ), (language, project_id)
+
+    assert public_search.activity()[0].admitted == before
+
+
+def test_suggestions_cache_refreshes_and_respects_scope(app, monkeypatch):
+    from app.realizations import public_search
+
+    now = 100.0
+    calls = []
+    monkeypatch.setattr(public_search, "time", SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(public_search, "public_documents", lambda: calls.append(now) or [])
+    with app.test_request_context():
+        public_search.suggested_sources("fr", {"P064"})
+        now += 60
+        public_search.suggested_sources("fr", {"P064"})
+        assert calls == [100.0]
+        public_search.suggested_sources("fr", set())
+        assert calls == [100.0, 160.0]
+        now += 240
+        public_search.suggested_sources("fr", {"P064"})
+        assert calls == [100.0, 160.0, 400.0]

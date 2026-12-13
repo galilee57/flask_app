@@ -303,14 +303,32 @@ PRO_QUESTIONS = (
 )
 
 
-def suggested_sources(query, language, project_ids):
-    for labels, ids in PRO_QUESTIONS:
-        if labels[language] == query:
-            documents = [row for row in public_documents()
-                         if row["language"] == language and row["project_id"] in ids
-                         and row["project_id"] in project_ids]
-            return overview_sources(documents, language, set(), False)
-    return None
+def suggested_project_ids(query, language):
+    return next((ids for labels, ids in PRO_QUESTIONS if labels[language] == query), ())
+
+
+def suggested_sources(language, project_ids):
+    key = (language, frozenset(project_ids))
+    cache = current_app.extensions.setdefault("pro_suggestion_sources", {})
+    now = time.monotonic()
+    cached = cache.get(key)
+    if cached and now < cached[0]:
+        return cached[1]
+
+    documents = [row for row in public_documents()
+                 if row["language"] == language and row["project_id"] in project_ids]
+    sources = overview_sources(documents, language, set(), False)
+    for expired_key in [entry for entry, (expires, _) in list(cache.items()) if expires <= now]:
+        cache.pop(expired_key, None)
+    cache[key] = (now + 300, sources)
+    return sources
+
+
+def admit_suggestion(address):
+    if not enabled():
+        return "disabled"
+    row = db.session.get(PublicSearchIP, address)
+    return "blocked" if row and row.blocked else "accepted"
 
 
 def count_question_sources(query, language, *, project_ids=None):
