@@ -279,6 +279,40 @@ def overview_sources(documents, language, topics, technical):
     return sources
 
 
+PRO_QUESTIONS = (
+    ({"fr": "Quelle est ton expérience en data engineering ?",
+      "en": "What is your experience in data engineering?"}, ("P064", "P071")),
+    ({"fr": "Quelles solutions d’IA as-tu conçues ?",
+      "en": "What AI solutions have you designed?"}, ("P065", "P072")),
+    ({"fr": "Comment as-tu piloté des transformations digitales ?",
+      "en": "How have you led digital transformation?"}, ("P061", "P063")),
+    ({"fr": "Comment as-tu utilisé le machine learning pour analyser les défauts ?",
+      "en": "How have you used machine learning to analyze defects?"}, ("P055", "P043")),
+    ({"fr": "Quels outils web as-tu développés avec Python et Flask ?",
+      "en": "What web tools have you built with Python and Flask?"}, ("P073", "P046")),
+    ({"fr": "Comment as-tu déployé la maîtrise statistique des procédés sur plusieurs sites ?",
+      "en": "How did you roll out statistical process control across sites?"}, ("P061",)),
+    ({"fr": "Comment as-tu digitalisé la maîtrise des risques qualité ?",
+      "en": "How did you digitize quality risk management?"}, ("P035", "P046")),
+    ({"fr": "Comment as-tu automatisé des contrôles opérationnels ?",
+      "en": "How have you automated operational checks?"}, ("P036",)),
+    ({"fr": "Comment as-tu amélioré les flux dans un atelier industriel ?",
+      "en": "How did you improve workflow in an industrial workshop?"}, ("P067", "P049")),
+    ({"fr": "Comment as-tu généralisé une amélioration du rendement thermique ?",
+      "en": "How did you scale up an improvement in thermal efficiency?"}, ("P066",)),
+)
+
+
+def suggested_sources(query, language, project_ids):
+    for labels, ids in PRO_QUESTIONS:
+        if labels[language] == query:
+            documents = [row for row in public_documents()
+                         if row["language"] == language and row["project_id"] in ids
+                         and row["project_id"] in project_ids]
+            return overview_sources(documents, language, set(), False)
+    return None
+
+
 def count_question_sources(query, language, *, project_ids=None):
     from .content import normalize_search_text
 

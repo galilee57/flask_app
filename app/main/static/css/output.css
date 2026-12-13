@@ -2564,11 +2564,6 @@
       outline-color: var(--color-primary-800);
     }
   }
-  .disabled\:opacity-60 {
-    &:disabled {
-      opacity: 60%;
-    }
-  }
   .aria-pressed\:bg-primary-600 {
     &[aria-pressed="true"] {
       background-color: var(--color-primary-600);

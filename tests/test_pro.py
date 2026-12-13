@@ -39,9 +39,33 @@ def test_pro_rag_is_scoped_to_professional_entries(client, monkeypatch):
         return []
 
     monkeypatch.setattr(public_search, "search", search)
-    response = client.post("/pro?lang=en", data={"query": "What AI solutions have you designed?"})
+    response = client.post("/pro?lang=en", data={"query": "How did you use Flask?"})
     assert response.status_code == 200
     assert b'id="semantic-query"' in response.data
     assert len(seen) == 1
     assert "P073" in seen[0][2]
     assert "PP015" not in seen[0][2]
+
+
+@pytest.mark.parametrize("language", ["fr", "en"])
+def test_all_dropdown_questions_have_a_cited_answer(client, monkeypatch, language):
+    from app.realizations import public_search
+
+    monkeypatch.setattr(public_search, "enabled", lambda: True)
+    monkeypatch.setattr(public_search, "admit", lambda address: "accepted")
+    monkeypatch.setattr(public_search, "write_summary", lambda *args: None)
+    response = client.get("/pro", query_string={"lang": language})
+    html = response.get_data(as_text=True)
+    dropdown = html.split('<select id="suggested-question"', 1)[1].split("</select>", 1)[0]
+    assert dropdown.count("<option") == 11
+
+    for labels, ids in public_search.PRO_QUESTIONS:
+        response = client.post("/pro", query_string={"lang": language}, data={"query": labels[language]})
+        assert response.status_code == 200
+        assert b'id="search-summary"' in response.data
+        assert b'id="search-reference-1"' in response.data
+        for project_id in ids:
+            assert (
+                f"/realizations/projects/{project_id.lower()}".encode() in response.data
+                or f"/pro?q={project_id}".encode() in response.data
+            ), (language, project_id)

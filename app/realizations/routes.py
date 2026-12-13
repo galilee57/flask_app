@@ -52,7 +52,9 @@ def render_pro(**search_context):
     ] if words else []
     return render_template("realizations/pro.html", keyword_query=query,
                            keyword_results=matches,
-                           pro_projects={project["id"]: project for project in projects}, **search_context)
+                           pro_projects={project["id"]: project for project in projects},
+                           pro_questions=[labels[g.lang] for labels, _ in public_search.PRO_QUESTIONS],
+                           **search_context)
 
 
 def render_catalogue(**search_context):
@@ -77,11 +79,15 @@ def semantic_search(professional_only=False):
             decision = public_search.admit(public_search.visitor_ip())
             if decision == "accepted":
                 scope = {"project_ids": {project["id"] for project in professional_projects()}} if professional_only else {}
-                counted = public_search.count_question_sources(query, g.lang, **scope)
-                if counted is None:
-                    results = public_search.search(query, g.lang, **scope)
+                suggested = public_search.suggested_sources(query, g.lang, scope["project_ids"]) if professional_only else None
+                if suggested:
+                    results = suggested
                 else:
-                    results, match_count = counted, len(counted)
+                    counted = public_search.count_question_sources(query, g.lang, **scope)
+                    if counted is None:
+                        results = public_search.search(query, g.lang, **scope)
+                    else:
+                        results, match_count = counted, len(counted)
             else:
                 notice = decision
                 status = {"blocked": 403, "quota": 429, "daily_quota": 429, "budget": 429, "disabled": 503}[decision]
