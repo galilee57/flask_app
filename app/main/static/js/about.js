@@ -15,8 +15,9 @@
     if (reducedMotion.matches || document.hidden) return;
 
     let index = 0;
-    let length = skills[0].length;
-    let deleting = true;
+    let deleting = !component.hasAttribute("data-start-empty");
+    let length = deleting ? skills[0].length : 0;
+    typed.textContent = skills[0].slice(0, length);
 
     function step() {
       const phrase = skills[index];
@@ -35,7 +36,7 @@
       }
     }
 
-    timer = window.setTimeout(step, 1500);
+    timer = window.setTimeout(step, deleting ? 1500 : 160);
   }
 
   reducedMotion.addEventListener("change", restart);

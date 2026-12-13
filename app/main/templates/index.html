@@ -26,10 +26,24 @@
       </div>
 
       <div class="mt-6 rounded-2xl border border-neutral-800 bg-primary-600 p-5 text-white shadow">
-        <div class="mb-5 text-3xl font-bold sm:text-6xl">
-          ML Engineer <br />
-          Expert Python, Flask {{ t({"fr":"et", "en":"and"}) }} Power BI
-        </div>
+        {% set roles = [
+          t({"fr": "Manager Big Data", "en": "Big Data Manager"}),
+          t({"fr": "Manager Opérationnel", "en": "Operations Manager"}),
+          t({"fr": "AI Exploreur", "en": "AI Explorer"}),
+          t({"fr": "Développeur Python et Rust", "en": "Python and Rust Developer"}),
+          t({"fr": "Développeur Flask Web", "en": "Flask Web Developer"}),
+          t({"fr": "Expert en Machine Learning", "en": "Machine Learning Expert"}),
+          t({"fr": "Passionné par l'impression 3D", "en": "Passionate about 3D Printing"}),
+        ] %}
+        <h1 class="mb-5 grid wrap-anywhere text-3xl font-bold sm:text-5xl lg:text-6xl"
+            data-about-skills="{{ roles | tojson | forceescape }}" data-start-empty>
+          <span class="sr-only">{{ roles | join(', ') }}</span>
+          {% for role in roles %}
+            <span class="invisible col-start-1 row-start-1 pr-3" aria-hidden="true">{{ role }}</span>
+          {% endfor %}
+          <span class="col-start-1 row-start-1 whitespace-pre-wrap after:ml-0.5 after:inline-block after:h-[0.9em] after:border-l-4 after:align-middle after:content-[''] motion-reduce:after:hidden"
+                data-about-typed aria-hidden="true">{{ roles | first }}</span>
+        </h1>
 
         <div class="text-xl font-primary font-semibold sm:text-3xl">
           {{ t({
@@ -82,6 +96,7 @@
 {% endblock %}
 
 {% block js %}
+<script src="{{ url_for('static', filename='js/about.js') }}" defer></script>
 <script>
   (() => {
     const bg = document.getElementById("bg");
