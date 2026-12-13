@@ -190,6 +190,14 @@ def retrieval_terms(text):
         r"\b(?:ia|ai|intelligence artificielle|artificial intelligence)\b",
         "artificial_intelligence", normalized,
     )
+    normalized = re.sub(
+        r"\b(?:data engineering|ingenierie (?:de |des )?donnees)\b",
+        "data_engineering", normalized,
+    )
+    normalized = re.sub(
+        r"\b(?:digital transformations?|transformations? (?:digitales?|numeriques?))\b",
+        "digital_transformation", normalized,
+    )
     return terms(normalized)
 
 
@@ -330,6 +338,10 @@ def search(query, language, *, project_ids=None):
     if "artificial_intelligence" in query_terms:
         query_terms -= {"solution", "solutions", "concus", "concu", "concue", "concues",
                         "design", "designed", "you"}
+    portfolio_topics = query_terms & {"data_engineering", "digital_transformation"}
+    if portfolio_topics:
+        query_terms -= {"comment", "ton", "your", "pilote", "lead", "led", "you"}
+        scoped_kinds.discard("experience")
     if not query_terms:
         return []
     minimum_overlap = min(len(query_terms), 2)

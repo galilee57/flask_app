@@ -322,8 +322,12 @@ def test_count_question_counts_distinct_public_entries(app, client, language, qu
 @pytest.mark.parametrize(("language", "question", "title"), [
     ("fr", "Quelles solutions d’IA as-tu conçues ?", "Documenter un système avec des agents IA"),
     ("en", "What AI solutions have you designed?", "Documenting a legacy system with AI agents"),
+    ("fr", "Quelle est ton expérience en data engineering ?", "Ingénierie des données avec PySpark"),
+    ("en", "What is your experience in data engineering?", "Data engineering with PySpark"),
+    ("fr", "Comment as-tu piloté des transformations digitales ?", "Transformation numérique multisite"),
+    ("en", "How have you led digital transformation?", "Leading digital transformations across sites"),
 ])
-def test_ai_suggestion_retrieves_professional_ai_source(app, monkeypatch, tmp_path, language, question, title):
+def test_suggestion_retrieves_relevant_professional_source(app, monkeypatch, tmp_path, language, question, title):
     import numpy as np
     from app.core import rag
     from app.realizations import public_search
