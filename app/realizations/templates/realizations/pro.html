@@ -41,5 +41,17 @@
     </div>
     {% endif %}
   </section>
+  {% if featured_projects %}
+  <section id="pro-featured" class="mt-8" aria-labelledby="pro-featured-title">
+    <h2 id="pro-featured-title" class="text-xl font-bold text-primary-800">{{ t({"fr": "Projets mis en avant", "en": "Featured projects"}) }}</h2>
+    <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+      {% for project in featured_projects %}
+      <li lang="{{ project.language }}">
+        {{ compact_project(project.title, url_for('realizations.case_study', slug=project.slug, lang=current_lang()), project) }}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

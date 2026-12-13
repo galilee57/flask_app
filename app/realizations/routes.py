@@ -9,6 +9,9 @@ from . import bp, public_search
 from .content import THEMES, case_sections, catalogue_context, load_projects, normalize_search_text
 
 
+PRO_FEATURED_IDS = ("P073", "P055", "P061", "P065", "P064", "P067")
+
+
 LEGACY_SLUGS = {
     "formation-arts-et-metiers": "f001",
     "formation-management-maintenance": "f002",
@@ -43,7 +46,8 @@ def professional_projects():
 def render_pro(**search_context):
     query = request.args.get("q", "").strip()[:200]
     words = normalize_search_text(query).split()
-    projects = professional_projects() if words or search_context.get("search_results") else []
+    projects = professional_projects()
+    by_id = {project["id"]: project for project in projects}
     matches = [
         project for project in projects
         if all(word in normalize_search_text(" ".join([
@@ -52,7 +56,9 @@ def render_pro(**search_context):
     ] if words else []
     return render_template("realizations/pro.html", keyword_query=query,
                            keyword_results=matches,
-                           pro_projects={project["id"]: project for project in projects},
+                           pro_projects=by_id,
+                           featured_projects=[by_id[project_id] for project_id in PRO_FEATURED_IDS
+                                              if project_id in by_id and by_id[project_id]["detail"]],
                            pro_questions=[labels[g.lang] for labels, _ in public_search.PRO_QUESTIONS],
                            **search_context)
 

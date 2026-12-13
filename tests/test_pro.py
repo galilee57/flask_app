@@ -1,10 +1,12 @@
 from types import SimpleNamespace
 
+import re
+
 import pytest
 
 
 @pytest.mark.parametrize("language", ["fr", "en"])
-def test_pro_shows_questions_but_no_projects_until_search(client, language):
+def test_pro_shows_only_featured_projects_until_search(client, language):
     idle = client.get("/pro", query_string={"lang": language})
     assert idle.status_code == 200
     legacy = client.get("/realizations/", query_string={"lang": language}, follow_redirects=True)
@@ -15,13 +17,15 @@ def test_pro_shows_questions_but_no_projects_until_search(client, language):
     assert title in idle.get_data(as_text=True)
     assert idle.data.index(b'id="semantic-search"') < idle.data.index(b'id="pro-search"')
     assert b'id="pro-search-results"' not in idle.data
-    assert b'href="/realizations/projects/' not in idle.data
+    assert idle.data.index(b'id="pro-search"') < idle.data.index(b'id="pro-featured"')
+    links = re.findall(rb'href="/realizations/projects/([^"?]+)', idle.data)
+    assert links == [b"p073", b"p055", b"p061", b"p065", b"p064", b"p067"]
 
     results = client.get("/pro", query_string={"lang": language, "q": "P073"})
     assert results.status_code == 200
     assert b'id="pro-search-results"' in results.data
     assert b'/realizations/projects/p073' in results.data
-    rows = results.data.split(b'id="pro-search-results"', 1)[1]
+    rows = results.data.split(b'id="pro-search-results"', 1)[1].split(b'id="pro-featured"', 1)[0]
     assert b'<img' in rows
     assert b'loading="lazy"' in rows
     assert b'<p class="mt-1 text-sm leading-relaxed">' not in rows
