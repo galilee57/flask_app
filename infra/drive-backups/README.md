@@ -14,7 +14,7 @@ Utiliser le même client et le même compte pour retrouver les dossiers.
 Le service ne lit plus PYTHONANYWHERE_API_TOKEN.
 
 Vérifier deux lignes « verified » par exécution. Chaque archive est relue
-avec pg_restore puis téléchargée et comparée par SHA-256. Aucune purge.
+avec pg_restore puis téléchargée et comparée par SHA-256. Chaque base est comparée à sa dernière archive via le SQL produit par pg_restore avec une clé restrict fixe. Les versions identiques consécutives sont ignorées, sans limite de nombre. En cas d’échec de lecture de la copie précédente, une nouvelle copie est privilégiée.
 Pour tester une restauration, télécharger le dump depuis database-backups
 et lancer pg_restore PostgreSQL 18 avec --exit-on-error --no-owner --no-acl
 -d base_de_test fichier.dump sur une base vide isolée.

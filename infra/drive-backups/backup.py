@@ -3,6 +3,7 @@ import datetime
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from urllib.parse import unquote, urlsplit
@@ -39,6 +40,38 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def content_hash(archive):
+    # Stable psql guard for comparison only. Never execute this SQL.
+    sql = archive.with_suffix(".sql")
+    subprocess.run(
+        ["pg_restore", "--restrict-key=CompareOnly", "--file", sql, archive],
+        env={"PATH": os.environ["PATH"]}, timeout=180, check=True,
+    )
+    return file_hash(sql)
+
+
+def unchanged(name, result, drive_env):
+    current = content_hash(result)
+    folder = f"archives:database-backups/{name}"
+    command = ["rclone", "--config", os.devnull]
+    listing = subprocess.run(
+        [*command, "lsf", "--files-only", folder], env=drive_env,
+        timeout=120, check=True, stdout=subprocess.PIPE, text=True,
+    )
+    latest = max((
+        entry for entry in listing.stdout.splitlines()
+        if re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}\.dump", entry)
+    ), default=None)
+    if not latest:
+        return False
+    previous = result.parent / "previous.dump"
+    subprocess.run(
+        [*command, "copyto", f"{folder}/{latest}", previous],
+        env=drive_env, timeout=600, check=True,
+    )
+    return current == content_hash(previous)
+
+
 def backup(name, source, drive_env, date):
     with tempfile.TemporaryDirectory() as work:
         result = Path(work) / f"{date}-{uuid4().hex[:12]}.dump"
@@ -47,11 +80,14 @@ def backup(name, source, drive_env, date):
              "--no-privileges", "--lock-wait-timeout=5s", "--file", result],
             env=database_environment(source), timeout=900, check=True,
         )
-        with open(os.devnull, "wb") as silence:
-            subprocess.run(
-                ["pg_restore", "--file=-", result],
-                env={"PATH": os.environ["PATH"]}, stdout=silence, timeout=180, check=True,
-            )
+        try:
+            if unchanged(name, result, drive_env):
+                print(f"{name}: unchanged, skipped upload", flush=True)
+                return
+        except subprocess.SubprocessError:
+            # Preserve a new copy if the previous archive cannot be checked.
+            content_hash(result)
+            print(f"{name}: comparison unavailable, uploading", flush=True)
         url = f"archives:database-backups/{name}/{result.name}"
         remote = Path(work) / "downloaded.dump"
         for origin, target in [(result, url), (url, remote)]:
