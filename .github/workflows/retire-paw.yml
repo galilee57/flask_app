@@ -1,0 +1,22 @@
+name: Retire PAW staging once
+on:
+  push:
+    branches: [staging]
+    paths: ['.github/workflows/retire-paw.yml']
+permissions: {}
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 3
+    steps:
+      - name: Remove only the confirmed staging web app and check the account
+        env:
+          TOKEN: ${{ secrets.PA_API_TOKEN }}
+        run: |
+          set -eu
+          base=https://www.pythonanywhere.com/api/v0/user/Galilee57/webapps/
+          api() { curl --fail --silent --show-error --max-time 25 -H "Authorization: Token $TOKEN" "$@"; }
+          domain=$(api "$base" | jq -er '[.[] | select((.domain_name | ascii_downcase) == "staging-galilee57.pythonanywhere.com")] | if length == 1 then .[0].domain_name else error("Expected one staging app") end')
+          api -X DELETE "$base$domain/" >/dev/null
+          api "$base" | jq -e 'type == "array" and length == 0'
