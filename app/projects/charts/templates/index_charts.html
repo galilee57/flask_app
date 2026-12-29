@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% from "components/typography.html" import hero %}
 
-{% block content %}
+{% block project %}
 <div class="bg-gray-100 p-8 font-primary">
 
   {% call hero("Diagramme de Marey", "Visualisez les horaires des trains sur un diagramme de Marey") %}
@@ -9,7 +9,7 @@
             id="test",
             title=md_meta_i18n("docs/projects/memory", "title"),
             text=md_page_i18n("docs/projects/memory"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 

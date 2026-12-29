@@ -1,0 +1,25 @@
+{% extends 'visits/base.html' %}
+{% from 'realizations/components.html' import case_image %}
+{% block title %}{{ project.title }} · Emmanuel Fix{% endblock %}
+{% block content %}
+{{ banner(guide.tours[2].title,guide.tours[2].summary,'Emmanuel Fix · ' ~ guide.tours[2].time) }}
+<article class="visit-paper blue">
+  <small class="visit-label">{{ t({'fr':'Étude %s sur 3','en':'Case %s of 3'})|format(step) }}</small>
+  {{ links() }}
+  <div class="visit-links">
+    {% for item in guide.items_list[:3] %}
+    <a href="{{ url_for('main.study',step=loop.index) }}" {% if loop.index == step %}aria-current="step"{% endif %}>{{ item.title }}</a>
+    {% endfor %}
+  </div>
+  <div class="visit-cover">{{ picture(project) }}</div>
+  <h2 class="visit-title my-6">{{ project.title }}</h2>
+  {% for section in sections %}
+    <h3 class="mt-7 mb-3 text-xl font-bold">{{ section.title }}</h3>
+    {% for block in section.blocks %}
+      {% if block.image %}{{ case_image(block.image) }}{% else %}<div class="realizations-prose">{{ block.html|safe }}</div>{% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% if step==3 %}<a class="visit-more" href="{{ guide.posts[2][0] }}" target="_blank" rel="noopener noreferrer">Medium · {{ guide.posts[2][3] }}{{ arrow() }}</a>{% endif %}
+  {{ pager('main.study',step,3,'main.explore',t({'fr':'Terminer','en':'Finish'})) }}
+</article>
+{% endblock %}

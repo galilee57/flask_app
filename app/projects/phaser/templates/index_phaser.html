@@ -1,17 +1,17 @@
 
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% from "components/typography.html" import hero %}
 
 {% block title %}PHASER GAME{% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-white p-8 font-primary">
     {% call hero("PHASER GAME", "A simple game developped with Phaser framework") %}
         {{ info_modal(
             id="test",
             title=md_meta_i18n("docs/projects/phaser", "title"),
             text=md_page_i18n("docs/projects/phaser"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 </div>

@@ -20,11 +20,24 @@
     text: element.querySelector('[data-project-title]').textContent + ' ' + element.querySelector('[data-project-description]').textContent,
   }));
   const labels = JSON.parse(lab.querySelector('#lab-text').textContent);
-  let category = 'all';
+  const url = new URL(location.href);
+  search.value = url.searchParams.get('q') || '';
+  let category = url.searchParams.get('category') || 'all';
+  if (!buttons.some(b => b.dataset.action === category)) category = 'all';
   function render() {
+    const phrase = normalize(search.value);
+    const query = new Map([['chatgpt', 'gpt'], ['ia', 'ai'], ['jeux', 'game']]).get(phrase) || phrase;
+    const target = new URL(document.getElementById('lab-catalogue').href);
+    target.searchParams.set('q', search.value);
+    document.getElementById('lab-catalogue').href = target;
+    for (const [key, value] of [['q', search.value], ['category', category === 'all' ? '' : category]]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, '', url);
     let count = 0;
     cards.forEach(card => {
-      const visible = matchesProject(card, category, search.value);
+      const visible = matchesProject({...card, text: card.text + ' ' + card.categories.join(' ')}, category, query);
       card.element.hidden = !visible;
       if (visible) count++;
     });
@@ -37,5 +50,16 @@
   lab.querySelector('#lab-reset').addEventListener('click', () => {
     category = 'all'; search.value = ''; render(); search.focus();
   });
+  const backToMenu = document.getElementById('lab-back-to-menu');
+  let scrollFrame = 0;
+  function updateBackToMenu() {
+    scrollFrame = 0;
+    backToMenu.hidden = window.scrollY <= 240;
+  }
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateBackToMenu);
+  }, { passive: true });
+  backToMenu.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+  updateBackToMenu();
   render();
 })();

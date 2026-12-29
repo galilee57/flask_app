@@ -1,0 +1,64 @@
+{% from "components/typography.html" import hero %}
+{% from "components/ui.html" import button %}
+{% from "realizations/components.html" import responsive_image %}
+
+{% macro arrow(back=false) -%}
+<svg class="visit-arrow {{ 'rotate-180' if back }}" aria-hidden="true" viewBox="0 0 24 24"><path d="m10 7 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{% macro banner(title, description, tag, home=false) %}
+<section class="visit-hero">
+  <div class="visit-wrap relative">
+    <div class="visit-label">{{ tag }}
+    {% if home %}
+      {% set roles = t({'fr':['Manager Big Data','Manager opérationnel','Explorateur IA','Développeur Python et Rust','Développeur Flask Web','Expert en Machine Learning','Passionné par l’impression 3D'], 'en':['Big Data Manager','Operations Manager','AI Explorer','Python and Rust Developer','Flask Developer','Machine Learning Specialist','3D Printing Enthusiast']}) %}
+      <span data-about-skills="{{ roles|tojson|forceescape }}" data-start-empty class="visit-role">
+        <span class="sr-only">{{ roles|join(', ') }}</span><span data-about-typed aria-hidden="true">{{ roles[0] }}</span>
+      </span>
+    {% endif %}
+    </div>
+    {{ hero(title, description, heading=true, guided=true) }}
+    {% if home %}{% include 'visits/signal.html' %}{% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro picture(project, small=false) %}
+{% if project and project.images %}
+  {{ responsive_image(project.images[0], card=small, opening=not small) }}
+{% else %}
+  <svg class="mx-auto size-16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4 22 9 12 14Z M6 11V16Q12 21 18 16V11 M22 9V17"/></svg>
+{% endif %}
+{% endmacro %}
+
+{% macro links() %}
+<div class="visit-links">
+  <a href="{{ url_for('main.explore') }}">{{ t({'fr':'Mes compétences par la pratique','en':'My skills in practice'}) }}</a>
+  <a href="{{ url_for('main.search') }}">{{ t({'fr':'Recherche IA','en':'AI search'}) }}</a>
+  <a href="{{ url_for('main.catalogue') }}">{{ t({'fr':'Réalisations','en':'All work'}) }}</a>
+  <a href="{{ url_for('main.lab') }}">Lab</a>
+</div>
+{% endmacro %}
+
+{% macro pager(endpoint, step, count, next_endpoint, finish) %}
+<div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+  <a class="inline-flex items-center gap-2 font-semibold" href="{{ url_for(endpoint,step=step-1) if step>1 else url_for('main.index') }}">{{ arrow(true) }}
+    {{ t({'fr':'Précédent','en':'Previous'}) if step>1 else t({'fr':'Les visites','en':'All tours'}) }}
+  </a>
+  {{ button((t({'fr':'Étape suivante','en':'Next step'}) if step<count else finish) ~ arrow(), href=url_for(endpoint,step=step+1) if step<count else url_for(next_endpoint), extra_class='visit-btn') }}
+</div>
+{% endmacro %}
+
+{% macro entry_card(entry) %}
+<article class="visit-result" data-kind="{{ entry.kind }}" data-origin="{{ entry.origin }}" data-keywords="{{ ([entry.id,entry.kind_label]+entry.skill_labels)|join(' ') }}">
+  {% set body %}
+    {{ picture(entry,true) }}
+    <div class="min-w-0"><h3>{{ entry.title }}</h3><p>{{ entry.summary or entry.skill_labels|join(' · ') }}</p></div>
+  {% endset %}
+  {% if entry.detail or entry.id == 'PP018' %}
+    <a class="visit-thumb" href="{{ url_for('main.evaluation',step=5) if entry.id == 'PP018' else url_for('realizations.case_study',slug=entry.slug,lang=g.lang, source='visits') }}">{{ body }}</a>
+  {% else %}
+    <details><summary class="visit-thumb cursor-pointer">{{ body }}</summary><p class="px-4 pb-4 text-sm">{{ entry.skill_labels|join(' · ') }}</p></details>
+  {% endif %}
+</article>
+{% endmacro %}

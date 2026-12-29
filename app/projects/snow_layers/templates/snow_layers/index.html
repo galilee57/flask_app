@@ -1,9 +1,9 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% block title %}Snow Layers · Lab{% endblock %}
 {% block css %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 {% endblock %}
-{% block content %}<div class="snow-app" data-api="{{ url_for('snow_layers.stations') }}" data-import="{{ 'true' if can_import else 'false' }}">
+{% block project %}<div class="snow-app" data-api="{{ url_for('snow_layers.stations') }}" data-import="{{ 'true' if can_import else 'false' }}">
     <div class="mx-auto w-[min(1180px,calc(100%-40px))] pb-16 pt-6 max-[720px]:w-[calc(100%-28px)]">
       <header class="flex items-center justify-between max-[720px]:items-start max-[720px]:gap-2.5">
         <a class="flex items-center gap-2.5 text-[1.03rem] tracking-[-.03em] text-ink no-underline" href="{{ url_for('main.lab') }}" aria-label="Accueil Méribel Snow Layers">

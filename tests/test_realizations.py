@@ -69,9 +69,9 @@ def test_catalogue_info_preserves_markdown_structure(client, language, heading):
 
 
 @pytest.mark.parametrize('query,expected', [
-    ({'view': 'personal'}, 32),
+    ({'view': 'personal'}, 34),
     ({'view': 'professional'}, 68),
-    ({'view': 'all'}, 100),
+    ({'view': 'all'}, 102),
     ({'view': 'all', 'q': 'PP001'}, 1),
     ({'kind': 'experience', 'q': 'E004'}, 1),
     ({'kind': 'project', 'q': 'E004'}, 0),
@@ -147,8 +147,8 @@ def test_markdown_edits_update_cards_and_case_without_restart(admin_client, tmp_
 def test_every_project_is_available_in_both_interfaces():
     for language in ['fr', 'en']:
         projects = content.load_projects(language)
-        assert len(projects) == 100
-        assert len({project['id'] for project in projects}) == 100
+        assert len(projects) == 102
+        assert len({project['id'] for project in projects}) == 102
         for project in projects:
             assert project['title']
             assert isinstance(project['summary'], str)
@@ -166,10 +166,10 @@ def test_shared_theme_fonts_are_available(admin_client):
         assert len(response.data) > 10000
 
 
-@pytest.mark.parametrize('language,label', [('fr', 'Pro'), ('en', 'Pro')])
+@pytest.mark.parametrize('language,label', [('fr', 'réalisations'), ('en', 'entries')])
 def test_pro_navigation_opens_public_catalogue(client, language, label):
     html = client.get('/', query_string={'lang': language}).get_data(as_text=True)
-    assert len(re.findall(r'<a href="/pro"[^>]*>\s*' + label + r'\s*</a>', html)) == 2
+    assert re.search(r'<a href="/realisations"[^>]*>\s*\d+ ' + label + r'\s*</a>', html)
 
     response = client.get('/experiences_menu', query_string={'lang': language}, follow_redirects=True)
     assert response.request.path == '/pro'
@@ -224,7 +224,7 @@ def test_imported_case_uses_translated_english_source(admin_client):
 
 def test_imported_studies_have_visible_sections_and_local_media():
     projects = [p for p in content.load_projects('fr') if p['detail']]
-    assert len(projects) == 97
+    assert len(projects) == 99
     for project in projects:
         sections = content.case_sections(project)
         assert any(block.get('html') for section in sections for block in section['blocks'])
@@ -319,7 +319,7 @@ def test_missing_short_content_does_not_reveal_the_long_version(tmp_path, monkey
 
 def test_all_projects_have_complete_long_and_short_language_sources():
     paths = [path for path in content.CONTENT_DIR.glob('*.fr.md') if '.short.' not in path.name]
-    assert len(paths) == 100
+    assert len(paths) == 102
     for path in paths:
         french = frontmatter.load(path)
         slug = path.name.removesuffix('.fr.md')
@@ -390,10 +390,10 @@ def test_education_filter_and_detail(admin_client, lang, label):
     page = admin_client.get('/realizations/', query_string={'kind': 'education', 'lang': lang})
     parser = Projects()
     parser.feed(page.get_data(as_text=True))
-    assert len(parser.visible) == 15
+    assert len(parser.visible) == 17
     assert all(row['data-kind'] == 'education' for row in parser.visible)
-    expected = ['F001', 'F002', 'PP014', 'F003', 'F014', 'F004', 'F012', 'F005',
-                'F007', 'F008', 'F011', 'F009', 'F010', 'F013', 'F006']
+    expected = ['F001', 'F002', 'PP014', 'F003', 'F012', 'F014', 'F015', 'F004', 'F005',
+                'F007', 'F008', 'F011', 'F016', 'F009', 'F010', 'F013', 'F006']
     assert [row['data-search'].split()[0] for row in parser.visible] == expected
     for slug in ('f001', 'f002'):
         html = admin_client.get('/realizations/projects/' + slug, query_string={'lang': lang}).get_data(as_text=True)

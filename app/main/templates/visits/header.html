@@ -1,0 +1,19 @@
+<header class="visit-bar">
+  <div class="visit-wrap flex h-16 items-center justify-between lg:h-20">
+    <a href="{{ url_for('main.index') }}"><img class="h-12 w-10 object-contain sm:h-16 sm:w-16" src="{{ url_for('static', filename='fonts/logo.png') }}" alt="Emmanuel Fix"></a>
+    <nav class="flex items-center gap-1 font-semibold sm:gap-4">
+      <a class="visit-icon" aria-label="{{ t({'fr':'Accueil','en':'Home'}) }}" href="{{ url_for('main.index') }}">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>
+      </a>
+      <button id="theme" class="visit-icon" aria-label="{{ t({'fr':'Mode sombre','en':'Dark mode'}) }}" aria-pressed="false">
+        <svg viewBox="0 0 24 24" class="size-5" fill="currentColor"><path d="M14 2.2A10 10 0 1 0 21.8 15 8.6 8.6 0 0 1 14 2.2Z"/></svg>
+        <span class="hidden text-2xl">☀</span>
+      </button>
+      {% set other = 'en' if g.lang == 'fr' else 'fr' %}
+      <a id="visit-lang" class="inline-flex min-h-11 items-center gap-1 px-1 text-xs sm:text-sm" href="{{ request.path }}?lang={{ other }}" aria-label="{{ t({'fr':'Switch to English','en':'Passer en français'}) }}">
+        <span class="{{ 'opacity-60' if g.lang=='en' }}">FR</span> | <span class="{{ 'opacity-60' if g.lang=='fr' }}">EN</span>
+      </a>
+      {{ button(t({'fr':'Mon CV','en':'My CV'}), id='openCV', extra_class='visit-btn wine') }}
+    </nav>
+  </div>
+</header>

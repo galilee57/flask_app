@@ -1,0 +1,11 @@
+{% extends "visits/base.html" %}
+{% block content %}
+  <div class="project-wrap pt-2 pb-4">
+    <a class="visit-more min-h-11" href="{{ return_url }}">
+      {{ arrow(true) }} {{ return_label }}
+    </a>
+  </div>
+  <div class="project-wrap project-panel {{ panel_class }}">
+    {% block project %}{% endblock %}
+  </div>
+{% endblock %}

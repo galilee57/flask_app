@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% from "components/typography.html" import hero %}
 {% from "components/ui.html" import button %}
 
 {% block title %}COUNTRIES{% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-gray-100 p-8 font-primary min-h-screen">
 
     {% call hero("COUNTRIES GAME", "Games to master mouse movements") %}
@@ -12,7 +12,7 @@
             id="test",
             title=md_meta_i18n("docs/projects/flags", "title"),
             text=md_page_i18n("docs/projects/flags"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 

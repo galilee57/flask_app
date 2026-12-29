@@ -1,0 +1,32 @@
+{% extends 'visits/base.html' %}
+{% block title %}{{ t({'fr':'Recherche IA','en':'AI search'}) }} · Emmanuel Fix{% endblock %}
+{% block content %}
+{{ banner(t({'fr':'Recherche augmentée par IA','en':'AI-powered search'}),t({'fr':'Posez une question pour retrouver les expériences et les projets qui s’en rapprochent.','en':'Ask a question to find relevant experience and projects.'}),t({'fr':'%s réalisations','en':'%s entries'})|format(total)) }}
+<section class="visit-paper wide">
+  {% include 'visits/modes.html' %}
+  {% if search_enabled %}
+    {% include 'realizations/semantic_search.html' %}
+  {% else %}
+    <p>{{ t({'fr':'La recherche IA est désactivée. Explorez les sélections thématiques ou recherchez un mot-clé dans le catalogue.','en':'AI search is disabled. Browse the curated topics or search by keyword in the catalogue.'}) }}</p>
+    <form action="{{ url_for('main.catalogue') }}" class="mt-4">
+      <label for="keyword">{{ t({'fr':'Mot-clé ou compétence','en':'Keyword or skill'}) }}</label>
+      <input id="keyword" name="q" class="visit-input" type="search" required maxlength="200">
+      {{ button(t({'fr':'Rechercher','en':'Search'}),extra_class='visit-btn blue') }}
+    </form>
+  {% endif %}
+  <details class="my-6" {% if not search_query and not example %}open{% endif %}>
+    <summary class="cursor-pointer font-semibold">{{ t({'fr':'%s exemples de questions','en':'%s sample questions'})|format(questions|length) }}</summary>
+    {% for question, ids in questions %}
+    <a class="block border-b border-current/15 py-3 hover:underline" href="{{ url_for('main.search',example=loop.index,_anchor='selection') }}">{{ question }}</a>
+    {% endfor %}
+  </details>
+  {% if example and not search_query %}
+  <section id="selection">
+    <h2 class="visit-title">{{ questions[example-1][0] }}</h2>
+    <p class="my-4">{{ t({'fr':'Sélection de fiches associées à cette question.','en':'Selected entries for this question.'}) }}</p>
+    <div class="visit-grid">{% for entry in matches %}{{ entry_card(entry) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+  {{ links() }}
+</section>
+{% endblock %}

@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% block title %}{{ t({'fr': 'Équilibre · Proies et prédateurs', 'en': 'Balance · Prey and predators'}) }}{% endblock %}
 {% block css %}{% endblock %}
-{% block content %}
+{% block project %}
 <section class="pp-page">
 {% call hero(t({'fr': 'PROIES & PRÉDATEURS', 'en': 'PREY & PREDATORS'}), t({'fr': 'Une prairie vivante, des équilibres fragiles', 'en': 'A living meadow, a delicate balance'})) %}
 {{ info_modal(id='prey-predator-info', title=md_meta_i18n('docs/projects/prey_predator', 'title'), text=md_page_i18n('docs/projects/prey_predator'), button_label=t({'fr': 'Infos', 'en': 'Info'}), close_label=t({'fr': 'Fermer', 'en': 'Close'})) }}

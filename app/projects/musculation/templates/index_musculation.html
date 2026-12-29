@@ -1,24 +1,24 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% from "components/typography.html" import hero %}
 {% from "components/ui.html" import button %}
 {% from "components/ui.html" import submit %}
 
-{% block title %}MUSCULATION PROGRAM BUILDER{% endblock %}
+{% block title %}{{ t({'fr':'Programme de musculation', 'en':'Strength training program'}) }} · Lab{% endblock %}
 
-{% block content %}
-<div class="bg-white p-8 min-h-screen">
+{% block project %}
+<div class="workout-page p-4 sm:p-8">
 
   {% call hero(
-    "MUSCULATION PROGRAM BUILDER", 
+    t({'fr':'Programme de musculation', 'en':'Strength training program'}),
     t({
         "fr": "Ici, vous pouvez évaluer l'équilibre de votre programme entre force, hypertrophie et endurance.",
         "en": "Here you can evaluate your program's balance between strength, hypertrophy and endurance."
-      })) %}
+      }), heading=true) %}
         {{ info_modal(
             id="test",
             title=md_meta_i18n("docs/projects/musculation", "title"),
             text=md_page_i18n("docs/projects/musculation"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 
@@ -26,19 +26,19 @@
   <form id="programForm" class="mt-6 flex flex-col gap-4">
     {{ workout_form.hidden_tag() }}
 
-    <h2 class="w-full rounded-2xl bg-secondary-300 border border-secondary-800 p-4 text-3xl font-bold">
+    <h2 class="project-heading">
       {{ t({"fr":"Choisir un programme", "en":"Choose a program"}) }}
     </h2>
 
-    <h2 class="text-2xl font-bold text-gray-900">
-      {{ t({"fr":"Créez votre programme d'entraînement :", "en":"Create your training program :"}) }}
+    <h2 class="text-lg font-semibold sm:text-xl">
+      {{ t({"fr":"Créer un programme", "en":"Create a program"}) }}
     </h2>
 
     <div class="flex flex-wrap items-end gap-3">
       
       {{ workout_form.plan_name(
       id="plan_name",
-      class="w-48 sm:w-64 h-12 text-base rounded-xl border border-gray-300 bg-white px-3 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200",
+      class="w-full sm:w-64 h-12 text-base rounded-xl border border-gray-300 bg-white px-3 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200",
       placeholder=t({"fr":"Nom du programme", "en":"Program name"})
       ) }}
 
@@ -57,14 +57,14 @@
 
     </div>
 
-    <h2 class="text-2xl font-bold text-gray-900 my-4">
-      {{ t({"fr":"ou choisissez un programme existant :", "en":"or choose an existing program :"}) }}
+    <h2 class="text-lg font-semibold sm:text-xl my-4">
+      {{ t({"fr":"Charger un programme existant", "en":"Load an existing program"}) }}
     </h2>
     
     <div class="flex flex-wrap items-end gap-3">
 
       <select id="programSelect"
-          class="w-35 sm:w-64 h-12 text-base rounded-xl border border-gray-300 bg-white px-3 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200">
+          class="w-full sm:w-64 h-12 text-base rounded-xl border border-gray-300 bg-white px-3 shadow-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200">
           <option value="">-- {{ t({"fr":"Choisir", "en":"Choose"}) }} --</option>
       </select>
 
@@ -78,7 +78,7 @@
       </div>
       <div>
           {{ button(
-          label=t({"fr":"Reset", "en":"Reset"}),
+          label=t({"fr":"Réinitialiser", "en":"Reset"}),
           variant="second",
           id="reset_program",
           extra_class="h-10 sm:h-12 text-base"
@@ -91,7 +91,7 @@
 
   <!-- EXERCISE CONTAINER -->
   <div id="exerciseContainer" class="mt-8 hidden">
-    <h2 class="w-full rounded-2xl bg-secondary-300 border border-secondary-800 p-4 text-3xl font-bold">
+    <h2 class="project-heading">
       {{ t({"fr":"Ajouter des exercices", "en":"Add exercises"}) }}
     </h2>
 
@@ -164,12 +164,12 @@
 
   <!-- PROGRAM DETAILS -->
   <div id="programContainer" class="mt-8 hidden">
-    <h2 class="bg-secondary-300 border border-secondary-800 p-4 text-3xl font-bold rounded-2xl w-full">
+    <h2 class="project-heading">
       {{ t({"fr":"Détails du programme", "en":"Program details"}) }}
     </h2>
-    <div id="programDetails" class="mt-4 rounded-2xl bg-white p-4 shadow""></div>
+    <div id="programDetails" class="mt-4 rounded-2xl bg-white p-4 shadow"></div>
 
-    <div class="mt-6 flex gap-4">
+    <div class="mt-6 flex flex-wrap gap-4">
         {{ button(
           label=t({"fr":"Sauvegarder", "en":"Save"}),
           variant="first",
@@ -186,7 +186,7 @@
 
   <!-- ANALYSIS -->
   <div id="analysisContainer" class="mt-8 hidden pb-3">
-    <h2 class="w-full rounded-2xl bg-secondary-300 border border-secondary-800 p-4 text-3xl font-bold">
+    <h2 class="project-heading">
       {{ t({"fr":"Analyse du programme", "en":"Program analysis"}) }}
     </h2>
 

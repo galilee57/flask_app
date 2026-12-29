@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% block title %}GPT FROM SCRATCH{% endblock %}
 {% block css %}{% endblock %}
-{% block content %}
+{% block project %}
 <div class="gpt-from-scratch bg-white min-h-screen mx-auto max-w-[1440px] p-4 min-[801px]:p-8">
 {% call hero("GPT FROM SCRATCH", t({'fr':'Un modèle de langage codé manuellement, du code aux premiers textes.', 'en':'A hand-coded language model, from code to generated text.'})) %}
 {{ info_modal(id="gpt-info", title=md_meta_i18n("docs/projects/gpt_from_scratch", "title"), text=md_page_i18n("docs/projects/gpt_from_scratch"), button_label=t({'fr':'Infos','en':'About'}), close_label=t({'fr':'Fermer','en':'Close'})) }}

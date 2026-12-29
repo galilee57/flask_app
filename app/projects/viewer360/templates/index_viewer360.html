@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 
 {% block title %}360° Viewer (Marzipano){% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-white p-8 font-primary">
 
   {% call hero("Viewer 360°", 
@@ -11,7 +11,7 @@
             id="test",
             title=md_meta_i18n("docs/projects/viewer360", "title"),
             text=md_page_i18n("docs/projects/viewer360"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 

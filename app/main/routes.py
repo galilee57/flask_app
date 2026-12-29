@@ -35,7 +35,8 @@ def filter_visible_projects(cartes: list[dict]) -> list[dict]:
 @bp.route("/")
 def index():
     current_app.logger.info("Page d'accueil appelée")
-    return render_template("index.html")
+    from .visits import visit_context
+    return render_template("index.html", **visit_context())
 
 
 @bp.route("/about")

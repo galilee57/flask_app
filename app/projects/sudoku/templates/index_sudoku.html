@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 
 {% block title %}SUDOKU SOLVER{% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-white p-8 min-h-screen">
   {% call hero("SUDOKU SOLVER", 
         t({
@@ -13,7 +13,7 @@
             id="test",
             title=md_meta_i18n("docs/projects/sudoku", "title"),
             text=md_page_i18n("docs/projects/sudoku"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 

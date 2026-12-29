@@ -1,0 +1,26 @@
+{% extends 'visits/base.html' %}
+{% block title %}{{ t({'fr':'Toutes mes réalisations','en':'All my work'}) }} · Emmanuel Fix{% endblock %}
+{% block content %}
+{{ banner(t({'fr':'Toutes mes réalisations','en':'All my work'}),t({'fr':'Explorez mes projets professionnels et personnels, mes expériences, mes formations et mes loisirs.','en':'Explore my professional and personal projects, experience, education and hobbies.'}),t({'fr':'%s réalisations','en':'%s entries'})|format(entries|length)) }}
+<section class="visit-paper wide" id="entries">
+  {% include 'visits/modes.html' %}
+  <label class="font-semibold" for="entry-search">{{ t({'fr':'Mot-clé ou compétence','en':'Keyword or skill'}) }}</label>
+  <input id="entry-search" type="search" class="visit-input" maxlength="200" value="{{ request.args.get('q','')[:200] }}" placeholder="PySpark, maintenance, management…">
+  <div class="visit-links justify-center">
+    {% for value, label in [
+      ('all', t({'fr':'Tous','en':'All'})),('project',t({'fr':'Projets','en':'Projects'})),
+      ('experience',t({'fr':'Expériences','en':'Experience'})),('education',t({'fr':'Formations','en':'Education'})),
+      ('hobby',t({'fr':'Loisirs','en':'Hobbies'})),('professional',t({'fr':'Pro uniquement','en':'Professional only'})),
+      ('personal',t({'fr':'Perso uniquement','en':'Personal only'}))] %}
+    <button data-filter="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+  <p class="mb-4 text-sm" role="status"><span id="entry-count">{{ entries|length }}</span> {{ t({'fr':'sur','en':'of'}) }} {{ entries|length }}</p>
+  <div class="visit-grid">{% for entry in entries %}{{ entry_card(entry) }}{% endfor %}</div>
+  <div id="no-entries" hidden>
+    <p>{{ t({'fr':'Aucune fiche trouvée. Essayez un autre mot-clé.','en':'No results. Try a different keyword.'}) }}</p>
+    <button class="visit-more" id="entry-reset">{{ t({'fr':'Tout afficher','en':'Show all'}) }}</button>
+  </div>
+  {{ links() }}
+</section>
+{% endblock %}

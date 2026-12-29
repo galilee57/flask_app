@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% block title %}{{ t({'fr': 'Découvrir le plus court chemin', 'en': 'Discover the shortest path'}) }}{% endblock %}
 {% block css %}{% endblock %}
-{% block content %}
+{% block project %}
 <section class="sp-page">
   {% call hero(t({'fr': 'LE PLUS COURT CHEMIN', 'en': 'THE SHORTEST PATH'}), t({'fr': 'Explorer un graphe, comprendre A* et Dijkstra', 'en': 'Explore a graph, understand A* and Dijkstra'})) %}
     {{ info_modal(id='shortest-path-info', title=md_meta_i18n('docs/projects/shortest_path', 'title'), text=md_page_i18n('docs/projects/shortest_path'), button_label=t({'fr': 'Infos', 'en': 'Info'}), close_label=t({'fr': 'Fermer', 'en': 'Close'})) }}

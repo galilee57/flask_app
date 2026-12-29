@@ -2,21 +2,21 @@
 <details id="semantic-search" open class="group mt-8 scroll-mt-24 rounded-3xl border p-4 sm:p-6 {{ 'border-primary-300 bg-primary-50' if pro_surface else 'border-primary-100 bg-primary-50/40' }}">
   <summary class="min-h-11 cursor-pointer list-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 [&::-webkit-details-marker]:hidden">
     <h2 id="semantic-search-title" class="flex min-h-11 flex-wrap items-center justify-between gap-2 text-xl font-bold text-primary-800">
-      <span>{{ t({'fr': 'Recherche augmentée par IA', 'en': 'AI-augmented search'}) if pro_surface else t({'fr': 'Recherche RAG Projets', 'en': 'Project RAG Search'}) }}</span>
+      <span>{{ t({'fr': 'Recherche augmentée par IA', 'en': 'AI-augmented search'}) if pro_surface or guided else t({'fr': 'Recherche RAG Projets', 'en': 'Project RAG Search'}) }}</span>
       <span class="rounded-full border border-primary-200 px-3 py-1 text-sm font-semibold">
         <span class="group-open:hidden">{{ t({'fr': 'Déplier', 'en': 'Expand'}) }}</span>
         <span class="hidden group-open:inline">{{ t({'fr': 'Replier', 'en': 'Collapse'}) }}</span>
       </span>
     </h2>
   </summary>
-  <form method="post" action="{{ url_for('main.pro' if pro_surface else 'realizations.semantic_search', lang=current_lang()) }}#semantic-search" class="mt-3 flex flex-wrap items-end gap-3">
+  <form method="post" action="{{ url_for('main.search' if guided else 'main.pro' if pro_surface else 'realizations.semantic_search', lang=current_lang()) }}#semantic-search" class="mt-3 flex flex-wrap items-end gap-3">
     <div class="min-w-0 grow">
       <label for="semantic-query" class="mb-2 block text-sm font-semibold">{{ t({'fr': 'Une question sur mes réalisations professionnelles', 'en': 'A question about my professional work'}) if pro_surface else t({'fr': 'Une question sur les compétences, formations, expériences, projets ou loisirs', 'en': 'A question about skills, training, experience, projects or hobbies'}) }}</label>
       <input id="semantic-query" class="realizations-input w-full" type="search" name="query" maxlength="240" required {% if pro_surface %}placeholder="{{ t({'fr': 'Ex. Quelle est ton expérience en data engineering ?', 'en': 'E.g. What is your experience in data engineering?'}) }}"{% endif %} {% if not search_enabled %}disabled{% endif %} value="{{ search_query|default('') }}" aria-describedby="semantic-privacy">
     </div>
     <div class="flex flex-wrap items-center gap-2">
       {{ button(t({'fr': 'Poser la question', 'en': 'Ask the question'}), variant='third', disabled=not search_enabled) }}
-      {{ button(t({'fr': 'Réinitialiser la recherche', 'en': 'Reset search'}), href=(url_for('main.pro', lang=current_lang()) if pro_surface else url_for('realizations.preview', view='all', lang=current_lang())) ~ '#semantic-search', variant='third') }}
+      {{ button(t({'fr': 'Réinitialiser la recherche', 'en': 'Reset search'}), href=(url_for('main.pro', lang=current_lang()) if pro_surface else url_for('main.search') if guided else url_for('realizations.preview', view='all', lang=current_lang())) ~ '#semantic-search', variant='third') }}
     </div>
   </form>
   {% if pro_surface %}

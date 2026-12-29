@@ -1,8 +1,9 @@
 [
     {
         "id": "musculation",
+        "thumbnail": "visits/musculation.png",
         "made_by": "Human made",
-        "titre": "Musculation",
+        "titre": {"fr": "Musculation", "en": "Strength training"},
         "description": {
             "fr": "Une application pour suivre votre programme de musculation.",
             "en": "An application to track your muscle training program."
@@ -18,8 +19,9 @@
     },
     {
         "id": "phaser",
+        "thumbnail": "visits/phaser.png",
         "made_by": "Human made",
-        "titre": "Game avec Phaser",
+        "titre": {"fr": "Game avec Phaser", "en": "Phaser game"},
         "description": {
             "fr": "Un jeu interactif développé avec le framework Phaser.",
             "en": "An interactive game developed with the Phaser framework."
@@ -45,8 +47,9 @@
     },
     {
         "id": "memory",
+        "thumbnail": "visits/memory.png",
         "made_by": "Human made",
-        "titre": "Jeu de Memory avec JavaScript",
+        "titre": {"fr": "Jeu de Memory avec JavaScript", "en": "JavaScript Memory"},
         "description": {
             "fr": "Un jeu de Memory développé dans un cours Domestika sur JavaScript.",
             "en": "A Memory game developed in a Domestika course on JavaScript."
@@ -62,6 +65,7 @@
     },
     {
         "id": "game_of_life",
+        "thumbnail": "visits/game_of_life.png",
         "made_by": "Human made",
         "titre": "Game of Life",
         "description": {
@@ -97,6 +101,7 @@
     },
     {
         "id": "countries",
+        "thumbnail": "visits/countries.png",
         "made_by": "Human made",
         "titre": "Flags",
         "description": {
@@ -113,6 +118,7 @@
     },
     {
         "id": "todolist",
+        "thumbnail": "visits/todolist.png",
         "made_by": "Human made",
         "titre": "Todo List",
         "description": {
@@ -157,6 +163,7 @@
       },
       {
         "id": "viewer360",
+        "thumbnail": "visits/viewer360.png",
         "made_by": "Human made",
         "titre": "Viewer 360",
         "description": {
@@ -174,8 +181,9 @@
       },
       {
         "id": "a_star",
+        "thumbnail": "visits/a_star.png",
         "made_by": "Human made",
-        "titre": "Algorithme A*",
+        "titre": {"fr": "Algorithme A*", "en": "A* algorithm"},
         "description": {
             "fr": "Modèle d'algorithme de recherche de chemin.",
             "en": "Model of pathfinding algorithm."
@@ -191,6 +199,7 @@
       },
       {
         "id": "sudoku",
+        "thumbnail": "visits/sudoku.png",
         "made_by": "Human made",
         "titre": "Sudoku Solver",
         "description": {
@@ -208,8 +217,9 @@
       },
       {
         "id": "connect_four",
+        "thumbnail": "visits/connect_four.png",
         "made_by": "Human made",
-        "titre": "PUISSANCE 4",
+        "titre": {"fr": "PUISSANCE 4", "en": "Connect Four"},
         "description": {
             "fr": "Algorithme MinMax et déterminisme",
             "en": "MinMax Algorithm and Determinism"
@@ -225,6 +235,7 @@
       },
       {
         "id": "snake",
+        "thumbnail": "visits/snake.png",
         "made_by": "Human made",
         "titre": "Snake Game",
         "description": {
@@ -255,6 +266,7 @@
      },
     {
         "id": "gpt_from_scratch",
+        "thumbnail": "visits/gpt_from_scratch.png",
         "made_by": "Human made",
         "titre": "GPT from scratch",
         "description": {
@@ -272,8 +284,9 @@
     },
     {
         "id": "tetris",
+        "thumbnail": "visits/tetris.png",
         "made_by": "AI made",
-        "titre": "Tétris",
+        "titre": {"fr": "Tétris", "en": "Tetris"},
         "description": {
             "fr": "Un projet Tétris en cours de développement avec Flask.",
             "en": "A Tetris project under development with Flask."
@@ -289,6 +302,7 @@
     },
 {
     "id": "shortest_path",
+    "thumbnail": "visits/shortest_path.png",
     "made_by": "AI made",
     "titre": "Shortest Path",
     "description": {
@@ -314,6 +328,7 @@
 ,
 {
     "id": "snow_layers",
+    "thumbnail": "visits/snow_layers.png",
     "made_by": "AI made",
     "titre": "Snow Layers",
     "description": {
@@ -343,6 +358,7 @@
 ,
 {
     "id": "prey_predator",
+    "thumbnail": "visits/prey_predator.png",
     "made_by": "AI made",
     "titre": {
         "fr": "Équilibre · Proies et prédateurs",

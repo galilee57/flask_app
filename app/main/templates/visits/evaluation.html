@@ -1,0 +1,23 @@
+{% extends 'visits/base.html' %}
+{% block title %}{{ guide.tours[1].title }} · {{ guide.items_list[step-1].title }}{% endblock %}
+{% block content %}
+{% set item = guide.items_list[step-1] %}
+{{ banner(guide.tours[1].title,guide.intro,'Emmanuel Fix · ' ~ guide.tours[1].time) }}
+<article class="visit-paper teal">
+  <small class="visit-label">{{ t({'fr':'Projet phare','en':'Featured project'}) if step<=3 else t({'fr':'Poste actuel','en':'Current role'}) if step==4 else t({'fr':'Projet personnel','en':'Personal project'}) }} · {{ t({'fr':'Étape %s sur 5','en':'Step %s of 5'})|format(step) }}</small>
+  <div class="visit-links">
+    {% for name in t({'fr':['Atelier','Déploiement','PySpark','Manager Big Data','YouTube to Obsidian'],'en':['Workshop','Rollout','PySpark','Big Data Manager','YouTube to Obsidian']}) %}
+    <a href="{{ url_for('main.evaluation',step=loop.index) }}" {% if loop.index==step %}aria-current="step"{% endif %}>{{ loop.index }} · {{ name }}</a>
+    {% endfor %}
+  </div>
+  <div class="visit-cover">{{ picture(cases[step-1]) }}</div>
+  <h2 class="visit-title my-5">{{ item.title }}</h2>
+  <p>{{ item.context }}</p>
+  <h3 class="mt-6 font-bold">{{ t({'fr':'Ma contribution','en':'My contribution'}) }}</h3>
+  <p>{{ item.action }}</p>
+  <h3 class="mt-6 font-bold">{{ t({'fr':'Résultats et recul','en':'Results and lessons'}) }}</h3>
+  <p>{{ item.result }}</p>
+  {% if step <= 3 %}<a class="visit-more" href="{{ url_for('main.study',step=step) }}">{{ t({'fr':'Lire l’étude détaillée','en':'Read the full case study'}) }} {{ arrow() }}</a>{% endif %}
+  {{ pager('main.evaluation',step,5,'main.explore',t({'fr':'Approfondir','en':'Deep dive'})) }}
+</article>
+{% endblock %}

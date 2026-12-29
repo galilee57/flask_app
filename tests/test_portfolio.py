@@ -69,18 +69,18 @@ def test_compiled_tailwind_stylesheet_is_served(client):
 
 
 def test_home_language_defaults_to_french_and_remembers_selection(client):
-    assert "Bienvenue sur mon site !" in client.get("/").get_data(as_text=True)
-    assert "Welcome to my site !" in client.get("/?lang=en").get_data(as_text=True)
-    assert "Welcome to my site !" in client.get("/").get_data(as_text=True)
-    assert "Welcome to my site !" in client.get("/?lang=unsupported").get_data(as_text=True)
-    assert "Bienvenue sur mon site !" in client.get("/?lang=fr").get_data(as_text=True)
+    assert "De l’atelier à la data" in client.get("/").get_data(as_text=True)
+    assert "From the shop floor to data" in client.get("/?lang=en").get_data(as_text=True)
+    assert "From the shop floor to data" in client.get("/").get_data(as_text=True)
+    assert "From the shop floor to data" in client.get("/?lang=unsupported").get_data(as_text=True)
+    assert "De l’atelier à la data" in client.get("/?lang=fr").get_data(as_text=True)
 
 
 def test_language_selection_is_isolated_between_visitors(app):
     english_visitor = app.test_client()
     english_visitor.get("/?lang=en")
     new_visitor = app.test_client()
-    assert "Bienvenue sur mon site !" in new_visitor.get("/").get_data(as_text=True)
+    assert "De l’atelier à la data" in new_visitor.get("/").get_data(as_text=True)
 
 
 def test_unknown_page_returns_404(client):
@@ -106,7 +106,8 @@ def test_lab_search_and_responsive_catalogue(client, language, placeholder, labe
     assert 'id="lab-count"' in html
     assert 'id="lab-empty"' in html
     assert 'data-project-title' in html
-    assert 'md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4' in html
+    assert 'id="cartes-grid" class="visit-grid"' in html
+    assert 'class="visit-thumb"' in html
     assert 'snap-mandatory' not in html
     assert 'w-80' not in html
     assert 'data-action="simulation"' in html

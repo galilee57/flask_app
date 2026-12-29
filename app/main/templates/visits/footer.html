@@ -1,0 +1,12 @@
+<footer class="visit-wrap flex flex-wrap items-center justify-center gap-5 border-t border-current/15 py-6 text-sm sm:justify-between">
+  <span>© Emmanuel Fix
+    {% if not is_admin %}<a class="ml-3 text-xs hover:underline" href="{{ url_for('admin_login') }}">{{ t({'fr':'Connexion','en':'Sign in'}) }}</a>{% endif %}
+  </span>
+  <div class="flex gap-2">
+  {% for name,url in [('LinkedIn','https://www.linkedin.com/in/emmanuel-fix-32ba1798/'),('Medium','https://medium.com/@emmanuelfix'),('GitHub','https://github.com/galilee57')] %}
+    <a href="{{ url }}" class="visit-icon bg-white hover:ring-2" title="{{ name }}" target="_blank" rel="noopener noreferrer">
+      <img src="{{ url_for('static',filename='fonts/' ~ name|lower ~ '.png') }}" alt="{{ name }}" class="size-7 object-contain">
+    </a>
+  {% endfor %}
+  </div>
+</footer>

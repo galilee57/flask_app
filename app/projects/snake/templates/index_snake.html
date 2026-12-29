@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 
 {% block title %}SNAKE GAME{% endblock %}
 
@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{{ url_for('snake.static', filename='css/snake.css') }}">
 {% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="snake-page bg-white min-h-screen">
     {% call hero(
         t({

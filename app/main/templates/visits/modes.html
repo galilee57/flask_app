@@ -1,0 +1,5 @@
+<nav class="visit-modes">
+  {% for endpoint, label in [('main.catalogue',t({'fr':'Catalogue','en':'Catalogue'})),('main.search',t({'fr':'Recherche augmentée par IA','en':'AI-powered search'}))] %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

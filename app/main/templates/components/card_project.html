@@ -1,4 +1,4 @@
-{% macro project_card(c, lang='fr') %}
+{% macro project_card(c, lang='fr', compact=false) %}
   {# --- Champs --- #}
   {% set id_ = c.get('id', '') %}
   {% set titre_obj = c.get('titre', '') %}
@@ -21,6 +21,18 @@
   {% set banner_text = banner_text_obj.get(lang) or banner_text_obj.get('fr') or '' %}
   {% set banner_classes = ui.get('banner_classes', 'bg-gray-500 text-white') %}
 
+  {% if compact %}
+    <a class="visit-thumb" href="{{ c.get('projetUrl') or ('/projects/' ~ id_ ~ '/') }}">
+      <img src="{{ url_for('static',filename=c.thumbnail) if c.thumbnail else img_src }}" loading="lazy" alt="">
+      <span class="sr-only">{{ t({'fr':'Découvrir','en':'Discover'}) }}</span>
+      <div class="min-w-0">
+        <h3 data-project-title>{{ titre }}</h3>
+        <p data-project-description>{{ desc }}</p>
+        {% if made_by %}<span class="sr-only">{{ t({'fr':'Codé avec Codex','en':'AI made'}) if made_by == 'AI made' else t({'fr':'Codé manuellement','en':'Human made'}) }}</span>{% endif %}
+        {% if action == 'banner' %}<small>{{ banner_text }}</small>{% endif %}
+      </div>
+    </a>
+  {% else %}
   <div class="h-full min-w-0">
     <div class="flex h-full w-full flex-col rounded-2xl border-2 border-transparent
       bg-linear-to-b from-primary-400 to-primary-100
@@ -99,4 +111,5 @@
 
     </div>
   </div>
+  {% endif %}
 {% endmacro %}

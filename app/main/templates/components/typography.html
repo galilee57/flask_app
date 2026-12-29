@@ -1,20 +1,20 @@
-{% macro hero(title, subtitle=None, heading=False) %}
-  <div class="relative mt-2 pr-24">
+{% macro hero(title, subtitle=None, heading=False, guided=False) %}
+  <div class="ui-hero relative mt-2 {{ "" if guided else "pr-24" }}">
 
     {# Slot top-right optionnel #}
     {% if caller is defined %}
-      <div class="absolute top-0 right-0">
+      <div class="ui-hero-tools absolute top-0 right-0">
         {{ caller() }}
       </div>
     {% endif %}
 
     {% set title_tag = "h1" if heading else "div" %}
-    <{{ title_tag }} class="text-3xl sm:text-5xl lg:text-6xl text-primary-800 font-bold font-secondary">
+    <{{ title_tag }} class="ui-hero-title font-bold font-secondary {{ "text-4xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight" if guided else "text-3xl sm:text-5xl lg:text-6xl text-primary-800" }}">
       {{ title }}
     </{{ title_tag }}>
 
     {% if subtitle %}
-      <div class="text-sm font-primary sm:text-2xl mb-10 mt-2">
+      <div class="ui-hero-description mt-2 {{ "max-w-3xl text-lg sm:text-xl" if guided else "text-sm font-primary sm:text-2xl mb-10" }}">
         {{ subtitle }}
       </div>
     {% endif %}

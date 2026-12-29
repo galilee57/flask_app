@@ -1,0 +1,43 @@
+<dialog id="resume" class="visit-dialog" aria-labelledby="resume-title">
+  <div class="flex items-center justify-between px-5 pt-4 sm:px-9">
+    <h2 class="visit-title" id="resume-title">{{ t({'fr':'Mon CV','en':'My CV'}) }}</h2>
+    <form method="dialog"><button class="visit-icon text-2xl" aria-label="{{ t({'fr':'Fermer','en':'Close'}) }}">×</button></form>
+  </div>
+  <div role="tablist" aria-labelledby="resume-title" class="flex justify-between gap-1 border-b border-current/20 px-2 text-xs font-semibold min-[24rem]:text-sm sm:px-9 sm:text-base">
+    {% for tab in [t({'fr':'Parcours','en':'Career'}),'CV','LinkedIn','Publications'] %}
+    <button role="tab" class="min-h-12" id="cv-tab-{{ loop.index }}" aria-controls="cv-panel-{{ loop.index }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}">{{ tab }}</button>
+    {% endfor %}
+  </div>
+  <section id="cv-panel-1" role="tabpanel" tabindex="0" aria-labelledby="cv-tab-1">
+    {% for period, title, desc in guide.career %}
+    <article class="border-l-2 border-current/20 pb-5 pl-5">
+      <small class="visit-label">{{ period }}</small><h3 class="font-bold">{{ title }}</h3><p>{{ desc }}</p>
+      {% if loop.index in (1,3) %}
+        <a class="visit-more" href="{{ url_for('main.evaluation',step=3 if loop.first else 1) }}">{{ guide.items_list[2 if loop.first else 0].title }}{{ arrow() }}</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  <section id="cv-panel-2" role="tabpanel" tabindex="0" aria-labelledby="cv-tab-2" hidden>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      {{ t({'fr':'Synthèse provisoire · 1 page','en':'Draft · 1 page in French'}) }}
+      <a class="visit-btn wine" download href="{{ url_for('static',filename='visits/Emmanuel-Fix-CV.pdf') }}">{{ t({'fr':'Télécharger le PDF','en':'Download PDF'}) }}</a>
+    </div>
+    <img class="w-full shadow" loading="lazy" src="{{ url_for('static',filename='visits/cv.png') }}" alt="{{ t({'fr':'CV d’Emmanuel Fix, résumé dans Parcours','en':'French CV, summarised in Career'}) }}">
+  </section>
+  <section id="cv-panel-3" role="tabpanel" tabindex="0" aria-labelledby="cv-tab-3" hidden>
+    <article class="space-y-3 rounded-xl border border-current/20 border-t-8 border-t-sky-700 p-6">
+      <h3 class="text-xl font-bold">Emmanuel Fix</h3><p>{{ guide.career[0][1] }}</p>
+      <a class="visit-btn blue" href="https://www.linkedin.com/in/emmanuel-fix-32ba1798/" target="_blank" rel="noopener noreferrer">{{ t({'fr':'Voir mon profil LinkedIn','en':'View my LinkedIn profile'}) }}{{ arrow() }}</a>
+    </article>
+  </section>
+  <section id="cv-panel-4" role="tabpanel" tabindex="0" aria-labelledby="cv-tab-4" hidden>
+    {% for url, image, time, title, description in guide.posts %}
+    <a href="{{ url }}" class="mb-4 grid grid-cols-[24%_1fr] items-center gap-4 border-b border-current/15 pb-4" target="_blank" rel="noopener noreferrer">
+      <img loading="lazy" class="max-h-28 rounded-lg object-contain" src="{{ image }}" referrerpolicy="no-referrer" alt="">
+      <div><small class="visit-label">{{ time }}</small><h3 lang="en" class="font-bold">{{ title }}</h3><p class="text-sm">{{ description }}</p></div>
+    </a>
+    {% endfor %}
+    <a href="https://medium.com/@emmanuelfix" class="visit-btn wine" target="_blank" rel="noopener noreferrer">{{ t({'fr':'Tous mes articles sur Medium','en':'All articles on Medium'}) }}{{ arrow() }}</a>
+  </section>
+</dialog>

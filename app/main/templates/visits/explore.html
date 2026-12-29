@@ -1,0 +1,16 @@
+{% extends 'visits/base.html' %}
+{% block title %}{{ guide.tours[2].title }} · Emmanuel Fix{% endblock %}
+{% block content %}
+{{ banner(t({'fr':'Mes compétences par la pratique','en':'My skills in practice'}),t({'fr':'Partez d’une question métier, suivez une étude de cas ou testez une application.','en':'Start with a business question, read a case study or try an application.'}),guide.tours[2].title ~ ' · ' ~ guide.tours[2].time) }}
+<section class="visit-paper wide space-y-3">
+  {% for url, title, description in [
+    (url_for('main.search'), t({'fr':'Recherche augmentée par IA','en':'AI-powered search'}), t({'fr':'Posez une question pour retrouver les réalisations les plus pertinentes.','en':'Ask a question to find the most relevant work.'})),
+    (url_for('main.study',step=1), t({'fr':'Trois études de cas détaillées','en':'Three detailed case studies'}), t({'fr':'Analysez les flux, accompagnez une migration et traitez des données avec PySpark.','en':'Analyse workflows, lead a migration and process data with PySpark.'})),
+    (url_for('main.catalogue'), t({'fr':'Voir les %s réalisations','en':'Browse all %s entries'})|format(total),t({'fr':'Explorez mes projets professionnels et personnels, mes expériences, mes formations et mes loisirs.','en':'Explore professional and personal projects, experience, education and hobbies.'})),
+    (url_for('main.lab'), t({'fr':'Voir les %s projets du Lab','en':'View all %s Lab projects'})|format(lab_total),t({'fr':'Testez un modèle de langage, comparez deux algorithmes ou simulez un écosystème.','en':'Test a language model, compare algorithms or simulate an ecosystem.'}))
+  ] %}
+  <a class="visit-result block p-5" href="{{ url }}"><h2 class="mb-2 flex items-center justify-between gap-2 text-xl font-bold">{{ title }}{{ arrow() }}</h2><p>{{ description }}</p></a>
+  {% endfor %}
+  <a class="visit-more" href="{{ url_for('main.index') }}">{{ arrow(true) }}{{ t({'fr':'Les trois visites','en':'All three tours'}) }}</a>
+</section>
+{% endblock %}

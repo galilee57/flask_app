@@ -69,7 +69,7 @@ def render_catalogue(**search_context):
 
 
 @bp.post("/search")
-def semantic_search(professional_only=False):
+def semantic_search(professional_only=False, guided=False):
     if request.headers.get("Sec-Fetch-Site") == "cross-site":
         abort(403)
     request.max_content_length = 4096
@@ -103,6 +103,9 @@ def semantic_search(professional_only=False):
             notice, status = "unavailable", 503
     constructed = None if suggested_ids else public_search.write_summary(query, results[:12], g.lang)
     render = render_pro if professional_only else render_catalogue
+    if guided:
+        from app.main.visits import search_page
+        render = search_page
     response = make_response(render(
         search_enabled=True, search_query=query[:public_search.MAX_QUERY],
         search_results=results, search_notice=notice, search_match_count=match_count,

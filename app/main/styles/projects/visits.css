@@ -1,0 +1,164 @@
+@theme {
+  --color-visit-wine: #761a23;
+  --color-visit-red: #a7222a;
+  --color-visit-teal: #00635f;
+  --color-visit-blue: #303e79;
+}
+
+@layer components {
+  .portfolio {
+    --paper: white;
+    --canvas: #f7f5f1;
+    --ink: #251f22;
+    --heading: var(--color-visit-wine);
+    --hint: var(--color-visit-teal);
+    --chip: #edf4f2;
+    --link: var(--color-visit-blue);
+    --tone: var(--color-visit-wine);
+    @apply text-[1.0625rem] leading-normal;
+    color: var(--ink);
+    background: var(--canvas);
+  }
+  .night .portfolio {
+    color-scheme: dark;
+    --paper: #20252a;
+    --canvas: #131619;
+    --ink: #f6f1ed;
+    --heading: #ffb6ad;
+    --hint: #8ce3d6;
+    --chip: #30383f;
+    --link: #bfccff;
+  }
+  .portfolio :is(button,summary) { @apply cursor-pointer; }
+  .portfolio :focus-visible { @apply outline-3 outline-offset-2 outline-amber-500; }
+  .portfolio .red { --tone: var(--color-visit-red); }
+  .portfolio .teal { --tone: var(--color-visit-teal); }
+  .portfolio .blue { --tone: var(--color-visit-blue); }
+  .portfolio .wine { --tone: var(--color-visit-wine); }
+  .visit-wrap { @apply mx-auto w-[90%] max-w-[71.25rem]; }
+  .visit-bar, .visit-paper, .visit-card, .visit-dialog, .skill-block { background:var(--paper); }
+  .visit-icon { @apply inline-grid size-10 shrink-0 place-items-center rounded-full sm:size-11; }
+  .visit-icon:hover, .portfolio #theme { background:var(--chip); }
+  .night #theme svg {display:none}
+  .night #theme span {display:inline}
+  .night .visit-bar img { @apply rounded-md bg-white; }
+  .visit-label { @apply text-xs font-bold tracking-widest uppercase; }
+  .visit-hero { @apply relative isolate overflow-hidden pt-12 pb-32 text-white lg:pt-20; }
+  .visit-hero::before, .visit-hero::after { content:''; @apply absolute inset-0 -z-10; }
+  .visit-hero::before {
+    @apply -top-32 bg-cover;
+    background-image:url('/static/visits/workshop.jpg');
+    background-position:center 47%;
+    transform: translateY(var(--shift,0));
+  }
+  .visit-hero::after { background:linear-gradient(95deg,#230e17f7,#38151ccc 43%,#20101c66); }
+  .visit-hero .visit-label::before {content:''; @apply mr-3 inline-block h-1 w-9 align-middle bg-primary-300; }
+  .visit-role { @apply mt-2 block min-h-9 text-amber-200 sm:mt-0 sm:ml-3 sm:inline sm:border-l sm:pl-3; }
+  .visit-role [data-about-typed]::after { content:''; @apply ml-1 border-r-2; }
+  .visit-hero .signal { @apply mt-4 w-full max-w-sm min-[54rem]:absolute min-[54rem]:right-0 min-[54rem]:bottom-0 min-[54rem]:w-[34%]; }
+  .visit-title { @apply text-2xl leading-tight font-bold tracking-tight; color:var(--heading); }
+  .visit-card { @apply flex flex-col gap-4 rounded-3xl border-t-5 p-5 shadow-lg transition-transform motion-safe:hover:-translate-y-1 lg:p-6; border-color:var(--tone); }
+  .visit-card :is(.visit-action,small) {color:var(--tone)}
+  .night .visit-card :is(.visit-action,small) {color:var(--heading)}
+  .visit-clock,.visit-btn { @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold text-white; background:var(--tone); }
+  .visit-clock { @apply px-3 py-2 text-sm; }
+  .visit-action { @apply flex items-center justify-between gap-2 border-t border-current/15 pt-4 font-semibold; }
+  .visit-arrow { @apply size-7 shrink-0 rounded-full bg-current/10 transition-transform; }
+  .visit-action .visit-arrow { @apply size-10 p-1 text-white; background:var(--tone); }
+  .portfolio a:hover .visit-arrow { @apply motion-safe:translate-x-1; }
+  .skill-block { @apply mt-8 grid grid-cols-1 items-stretch gap-3 rounded-3xl p-5 sm:grid-cols-2 sm:p-6 min-[74rem]:grid-cols-[1fr_17.5rem_17.5rem] min-[74rem]:items-center; }
+  .visit-cover { @apply grid aspect-[2.1] place-items-center overflow-hidden rounded-xl bg-stone-100; }
+  .visit-cover img { @apply size-full min-h-0 object-contain; }
+  .visit-paper { @apply relative mx-auto -mt-20 mb-14 w-[92%] max-w-[51.25rem] rounded-3xl p-5 shadow-lg wrap-anywhere sm:p-9 lg:p-12; }
+  .visit-paper.wide { @apply max-w-[61rem]; }
+  .visit-paper .visit-title { @apply sm:text-3xl; }
+  .visit-links { @apply my-5 flex flex-wrap items-center gap-2; }
+  .visit-links a,.visit-links button { @apply inline-flex min-h-10 items-center justify-center rounded-full px-3 py-2 text-sm leading-tight font-semibold; color:var(--hint); background:var(--chip); }
+  .visit-links :is([aria-pressed=true],[aria-current=step]) { @apply bg-visit-teal text-white; }
+  .visit-links a:hover, .visit-more:hover, .visit-source:hover { @apply underline; }
+  .visit-more,.visit-source { @apply mt-3 inline-flex items-center gap-2 text-sm font-bold; color:var(--hint); }
+  .visit-grid { @apply grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3; }
+  .visit-result { @apply min-w-0 rounded-2xl border-l-4 border-visit-teal hover:shadow-md; background:var(--canvas); }
+  .visit-result:hover {background:var(--chip)}
+  .visit-result :is(h2,h3) {color:var(--link)}
+  .visit-thumb { @apply grid grid-cols-[30%_1fr] items-center gap-3 p-3; }
+  .visit-thumb img { @apply aspect-square w-full rounded-lg object-contain; }
+  .visit-thumb h3 { @apply text-base leading-tight font-bold; }
+  .visit-thumb p { @apply mt-2 text-sm; }
+  .visit-thumb:hover h3 { @apply underline; }
+  .visit-source { @apply mt-auto self-end px-3 pb-2 text-xs; }
+  .visit-input { @apply my-3 min-h-12 w-full rounded-xl border border-visit-teal px-4; background:var(--paper);color:var(--ink); }
+  .visit-modes { @apply mb-5 flex gap-1 rounded-xl p-1 text-center text-sm font-bold; background:var(--canvas); }
+  .visit-modes a { @apply flex flex-1 items-center justify-center rounded-lg px-1 py-3; }
+  .visit-modes [aria-current] { @apply bg-visit-teal text-white; }
+  .visit-dialog { @apply m-auto max-h-[90dvh] w-[94%] max-w-[45rem] rounded-3xl shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm; color:var(--ink); }
+  .visit-dialog[open] { @apply flex flex-col; }
+  .visit-dialog [role=tabpanel] { @apply overflow-auto overscroll-contain p-5 sm:px-9; }
+  .visit-dialog [aria-selected=true] { @apply border-b-3; color:var(--heading); }
+  body:has(.visit-dialog[open]) {overflow:hidden}
+  .visit-bio { @apply mx-auto my-6 max-w-[70ch] space-y-4 leading-relaxed; }
+  .visit-bio strong { color:var(--heading); }
+  .visit-bio p:first-child { @apply text-xl; }
+}
+/* The common button macro supplies the interaction states. */
+.portfolio .visit-btn { @apply h-auto min-h-12 rounded-full border-0 px-4 py-2 text-center text-base text-white hover:brightness-110; background:var(--tone); }
+.portfolio #openCV { @apply min-h-10 px-2 text-xs whitespace-nowrap sm:px-5 sm:text-base; }
+.portfolio .skill-block .visit-btn { @apply min-h-13; }
+.portfolio .visit-cover img,.portfolio .visit-thumb img { @apply h-full max-h-full p-0; }
+.portfolio .carte-wrapper:not([hidden]) { @apply flex flex-col; }
+.night .portfolio :is(.realizations-prose,#semantic-search,#lab) :is(p,h2,h3,h4,li,a,strong,blockquote,label,summary) {color:var(--ink)}
+.night .portfolio :is(#semantic-search,#semantic-search li,.realizations-input) {background:var(--paper);color:var(--ink)}
+.portfolio .visit-thumb source,.portfolio .visit-cover source { display:none; }
+.portfolio .visit-thumb img { @apply h-auto max-h-32 w-full; }
+.visit-thumb h3 { @apply line-clamp-3; }
+.visit-thumb p { @apply line-clamp-3; }
+.portfolio .visit-cover { grid-template-rows:minmax(0,1fr); }
+.portfolio .visit-cover img { @apply w-full; }
+.night .portfolio #theme span { @apply inline; }
+.night .portfolio #lab .visit-input { color:var(--ink); background:var(--canvas); }
+.night .portfolio .realizations :is(h1,h2,h3,h4,p,li,blockquote,summary,figcaption) {color:var(--ink)}
+.night .portfolio .realizations :is(.bg-white,.bg-primary-50,.bg-secondary-50) {background:var(--paper)}
+.portfolio .visit-links button { @apply min-h-10 border-0 px-3 py-2; color:var(--hint); background:var(--chip); }
+.portfolio .visit-links button[aria-pressed=true] { @apply bg-visit-teal text-white; }
+@media (min-width:54rem) {
+  .visit-hero:has(.signal) h1 {max-width:65%}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .visit-hero .signal path { stroke-dasharray:1; animation:visit-trace 2s ease-out; }
+  @keyframes visit-trace { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+}
+.night .portfolio .realizations-prose {color:var(--ink)}
+.night .portfolio .realizations-prose blockquote {background:var(--chip)}
+.night .portfolio .realizations-prose a {color:var(--hint)}
+
+/* Shared layout for Lab demos and portfolio entries. */
+.project-wrap { @apply mx-auto w-[94%] max-w-[90rem] sm:w-[90%]; }
+.project-panel { @apply mb-10 rounded-3xl text-base shadow-sm; background:var(--paper); }
+.pro-project .realizations-kind-badge { background:var(--chip); color:var(--hint); }
+.pro-project .realizations-prose { @apply max-w-[76ch]; }
+.night .pro-project figure { background:var(--canvas); border-color:var(--chip); }
+.night .pro-project figcaption { color:var(--ink); }
+.night .pro-project figcaption span { color:var(--hint); }
+
+/* Game boards keep their own palettes. */
+.lab-project {
+  @apply text-slate-900;
+  background: white;
+  color-scheme: light;
+}
+.lab-project > :first-child { @apply rounded-3xl; }
+.project-panel .ui-hero { @apply mt-0 mb-6 flex flex-col items-start gap-3 pr-0 sm:block sm:pr-28; }
+.project-panel .ui-hero:not(:has(.ui-hero-tools)) { @apply pr-0; }
+.project-panel .ui-hero-tools { @apply static order-last sm:absolute; }
+.project-panel .ui-hero-title { @apply text-3xl leading-tight font-bold tracking-tight text-visit-wine sm:text-4xl lg:text-5xl; overflow-wrap:anywhere; }
+.project-panel .ui-hero-description { @apply my-0 max-w-3xl font-secondary text-base sm:mt-3 sm:text-lg; }
+.lab-project :is(.ui-info,.ui-button) { @apply min-h-11 rounded-full border-0 px-5 font-secondary text-base font-semibold shadow-none transition hover:brightness-110; }
+.lab-project .ui-first { @apply bg-visit-wine text-white; }
+.lab-project :is(.ui-info,.ui-third) { @apply bg-visit-teal text-white; }
+.lab-project .ui-second { @apply bg-rose-50 text-visit-wine hover:bg-rose-100; }
+.project-panel .project-heading { @apply rounded-xl border-l-4 border-visit-teal bg-teal-50 px-4 py-3 text-xl font-bold text-visit-teal sm:text-2xl; }
+.night .lab-project:has(.workout-page) { background:var(--paper); color:var(--ink); }
+.night .workout-page label { color:var(--ink); }
+.night :is(.workout-page,.pro-project) .ui-hero-title { color:var(--heading); }
+.night .workout-page :is(div.bg-white,aside.bg-white,input,select) { @apply text-slate-900; }
+.night .project-panel .project-heading { background:var(--chip); color:var(--hint); }

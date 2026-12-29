@@ -1,17 +1,17 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 {% from "components/typography.html" import hero %}
 {% from "components/ui.html" import button %}
 
 {% block title %}TODO{% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-slate-50 p-8 font-primary min-h-screen">
   {% call hero("TODO LIST API TEST", "Test the ToDo List API with this simple interface") %}
         {{ info_modal(
             id="test",
             title=md_meta_i18n("docs/projects/todolist", "title"),
             text=md_page_i18n("docs/projects/todolist"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 

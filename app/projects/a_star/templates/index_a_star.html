@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "visits/lab_project.html" %}
 
 {% block title %}ALGORITHME A*{% endblock %}
 
-{% block content %}
+{% block project %}
 <div class="bg-white p-8 min-h-screen">
   {% call hero(
     t({
@@ -16,7 +16,7 @@
             id="test",
             title=md_meta_i18n("docs/projects/a_star", "title"),
             text=md_page_i18n("docs/projects/a_star"),
-            button_label="Infos"
+            button_label=t({'fr':'Infos','en':'Info'})
         ) }}
     {% endcall %}
 
