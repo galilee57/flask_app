@@ -1,36 +1,25 @@
 {% extends 'visits/base.html' %}
 {% block title %}{{ guide.tours[0].title }} · Emmanuel Fix{% endblock %}
 {% block content %}
-<section class="movie mx-auto my-6 w-[94%] max-w-4xl">
+<section class="mx-auto my-6 w-[94%] max-w-4xl">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
     <a class="inline-flex items-center gap-2" href="{{ url_for('main.index') }}">{{ arrow(true) }}{{ t({'fr':'Les visites','en':'All tours'}) }}</a>
     <h1 class="visit-label">{{ guide.tours[0].title }} · {{ guide.tours[0].time }}</h1>
   </div>
-  <div class="relative overflow-hidden rounded-2xl">
-    <canvas width="1600" height="800" class="w-full" aria-label="{{ t({'fr':'De l’atelier à la data','en':'From the shop floor to data'}) }}"></canvas>
-    <div id="finish" hidden class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 text-white">
-      <strong>Emmanuel Fix</strong>
-      <a href="{{ url_for('main.evaluation') }}" class="visit-btn teal">{{ guide.tours[1].title }} · {{ guide.tours[1].time }}{{ arrow() }}</a>
-      <button id="endCV">{{ t({'fr':'Mon CV','en':'My CV'}) }}</button>
-    </div>
+  {% set video_id = 'CJt6-u8rAiU' %}
+  <iframe class="aspect-video w-full rounded-2xl bg-black"
+          src="https://www.youtube-nocookie.com/embed/{{ video_id }}?playsinline=1&amp;hl={{ current_lang() }}"
+          title="{{ t({'fr':'Emmanuel Fix · Mon parcours en 90 secondes','en':'Emmanuel Fix · My journey in 90 seconds'}) }}"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen></iframe>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <span class="visit-label">{{ t({'fr':'Vidéo · 1 min 30','en':'Video · 1 min 30'}) }}</span>
+    <a class="visit-btn blue" href="https://youtu.be/{{ video_id }}" target="_blank" rel="noopener">
+      {{ t({'fr':'Voir sur YouTube','en':'Watch on YouTube'}) }}{{ arrow() }}
+    </a>
   </div>
-  <p class="caption my-3 min-h-12 text-center font-medium"></p>
-  <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-neutral-900 px-4 py-2 text-sm text-white">
-    <button class="min-h-11" id="play"></button>
-    <input class="min-w-20 flex-1 accent-primary-300" aria-label="{{ t({'fr':'Position dans la vidéo','en':'Video position'}) }}" type="range" min="0" max="30" step="0.05" value="0">
-    <output></output><button id="mute" class="min-h-11"></button>
-  </div>
-  <audio preload="metadata" src="{{ url_for('static',filename='visits/voice.wav') }}"></audio>
   <div class="visit-bio">{{ md_html_i18n('docs/visits/guide')|safe }}</div>
   <div class="text-center">{{ button(guide.tours[1].title ~ ' · ' ~ guide.tours[1].time ~ arrow(),href=url_for('main.evaluation'),extra_class='visit-btn teal') }}</div>
-  <details class="my-5"><summary class="cursor-pointer font-semibold">{{ t({'fr':'Lire la transcription','en':'Read the transcript · French audio'}) }}</summary><p>{{ guide.captions|join(' ') }}</p></details>
 </section>
-{% endblock %}
-{% block js %}
-<script type="application/json" id="video-text">{{ {
-'captions':guide.captions,
-'chapters':t({'fr':['L’atelier','Les équipes','Le défaut','Les mesures','L’intelligence artificielle','Le retour au terrain'],'en':['The workshop','The teams','The defect','Measurements','Artificial intelligence','Back to the shop floor']}),
-'controls':t({'fr':['↻ Revoir','▶ Lire','Ⅱ Pause','Son coupé','Son activé'],'en':['↻ Replay','▶ Play','Ⅱ Pause','Muted','Audio on']})
-}|tojson }}</script>
-<script defer src="{{ url_for('static',filename='js/discovery.js') }}"></script>
 {% endblock %}

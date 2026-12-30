@@ -2,7 +2,7 @@
 tours:
 - title: Découverte
   time: 2 min
-  summary: Découvrez mon parcours en vidéo, de la conduite d’équipes à l’intelligence artificielle.
+  summary: En 90 secondes, découvrez mon parcours en vidéo, de la conduite d’équipes à l’intelligence artificielle.
   action: ▶ Voir la vidéo
 - title: Évaluation
   time: 5 min
@@ -83,13 +83,6 @@ posts:
   - Beyond the prompt · 3/3 · ≈ 7 min
   - When an Agent Harness Becomes Part of a Platform
   - Ce qui change quand plusieurs équipes partagent une même infrastructure.
-captions:
-- Tout a commencé sur le terrain, au cœur des ateliers.
-- J’ai appris à faire tourner les machines et à diriger des équipes.
-- Face à un défaut, je voulais comprendre ce qui l’avait provoqué.
-- J’ai alors relié les mesures prises à chaque étape de fabrication.
-- Avec l’intelligence artificielle, j’explore de nouvelles pistes pour expliquer ces défauts.
-- Mon objectif reste le même. Aider les équipes à décider sur le terrain.
 ---
 
 Plus de **25 ans d’expérience en gestion opérationnelle** dans la production, la maintenance et la qualité.

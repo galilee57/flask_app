@@ -2,7 +2,7 @@
 tours:
 - title: Discovery
   time: 2 min
-  summary: Watch my journey from leading teams to exploring artificial intelligence.
+  summary: Watch my 90-second journey from leading teams to exploring artificial intelligence.
   action: ▶ Watch the video
 - title: Evaluation
   time: 5 min
@@ -80,13 +80,6 @@ posts:
   - Beyond the prompt · 3/3 · ≈ 7 min
   - When an Agent Harness Becomes Part of a Platform
   - What changes when several teams share the same infrastructure.
-captions:
-- It all started on the shop floor.
-- I learned to keep machines running and lead teams.
-- When I saw a defect, I wanted to understand its cause.
-- I connected measurements from each stage of production.
-- With AI, I explore new ways of explaining those defects.
-- My aim is still the same. Help teams make decisions on the shop floor.
 ---
 
 More than **25 years of operations management experience** in production, maintenance and quality.

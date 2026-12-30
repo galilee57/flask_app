@@ -33,7 +33,11 @@ def test_visits_and_assets(client, lang, video, lab):
         if path == '/lab':
             assert lab in html
         if path == '/decouverte':
-            assert 'voice.wav' in html and 'discovery.js' in html
+            assert f'https://www.youtube-nocookie.com/embed/CJt6-u8rAiU?playsinline=1&amp;hl={lang}' in html
+            assert 'href="https://youtu.be/CJt6-u8rAiU" target="_blank" rel="noopener"' in html
+            assert ('Voir sur YouTube' if lang == 'fr' else 'Watch on YouTube') in html
+            assert 'allowfullscreen' in html and 'href="/evaluation"' in html
+            assert all(old not in html for old in ('voice.wav', 'discovery.js', '<canvas', 'video-text'))
         if path == '/evaluation/5':
             assert 'YouTube to Obsidian' in html and 'href="/approfondissement"' in html
         if path == '/approfondissement':
