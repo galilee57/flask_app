@@ -1,7 +1,6 @@
 from . import bp
 from flask import render_template, jsonify, request
 from .solver import astar_with_tree
-import json
 
 
 @bp.get("/")

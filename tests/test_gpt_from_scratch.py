@@ -16,7 +16,8 @@ def test_gpt_is_public_and_translated(app, client, language):
     page = PageAssets()
     page.feed(html)
     for asset in page.urls:
-        assert client.get(asset).status_code == 200, asset
+        with client.get(asset) as resource:
+            assert resource.status_code == 200, asset
     assert any(c['id'] == 'gpt_from_scratch' for c in client.get('/data/cartes').json)
 
 

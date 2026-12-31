@@ -8,7 +8,8 @@ def test_tetris_card_links_to_registered_blueprint_and_image(app, client):
         image_url = url_for("static", filename="images/" + card["image"])
     assert card["published"] is True
     assert client.get(card["projetUrl"]).status_code == 200
-    assert client.get(image_url).mimetype == "image/png"
+    with client.get(image_url) as resource:
+        assert resource.mimetype == "image/png"
 
 
 def test_tetris_game_controls_and_local_assets(client):
@@ -21,7 +22,8 @@ def test_tetris_game_controls_and_local_assets(client):
     assert '/static/css/tailwind.css' not in html
     assert '/static/css/tetris.css' not in html
     for asset in ['js/engine.js', 'js/tetris.js']:
-        assert client.get('/projects/tetris/static/' + asset).status_code == 200
+        with client.get('/projects/tetris/static/' + asset) as resource:
+            assert resource.status_code == 200
 
 
 def test_tetris_bilingual_interface_and_info_modal(client):

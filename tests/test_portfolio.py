@@ -8,9 +8,6 @@ import pytest
 
 PUBLIC_PAGES = (
     "/", "/about", "/pro", "/exploration", "/lab",
-    "/experiences/", "/experiences/big_data", "/experiences/machine_learning",
-    "/experiences/power_platform", "/experiences/web_design",
-    "/experiences/deep_learning", "/experiences/fablab",
     "/projects/todolist/", "/projects/countries/", "/projects/memory/",
     "/projects/musculation/", "/projects/phaser/", "/projects/charts/",
     "/projects/game_of_life/", "/projects/game_of_life_3d/",
@@ -54,15 +51,15 @@ def test_public_page_and_local_assets_are_available(client, path, language):
     assert page.has_main, f"Missing main content: {path}"
     assert page.urls, f"No local assets found: {path}"
     for asset in sorted(page.urls):
-        resource = client.get(asset)
-        assert resource.status_code == 200, f"{path}: {asset}"
+        with client.get(asset) as resource:
+            assert resource.status_code == 200, f"{path}: {asset}"
 
 
 def test_compiled_tailwind_stylesheet_is_served(client):
-    response = client.get("/static/css/output.css")
-    assert response.status_code == 200
-    assert response.mimetype == "text/css"
-    css = response.get_data(as_text=True)
+    with client.get("/static/css/output.css") as response:
+        assert response.status_code == 200
+        assert response.mimetype == "text/css"
+        css = response.get_data(as_text=True)
     assert "tailwindcss" in css
     assert "--color-primary-500" in css
     assert ".flex" in css
@@ -111,4 +108,5 @@ def test_lab_search_and_responsive_catalogue(client, language, placeholder, labe
     assert 'snap-mandatory' not in html
     assert 'w-80' not in html
     assert 'data-action="simulation"' in html
-    assert client.get('/static/js/lab.js').status_code == 200
+    with client.get('/static/js/lab.js') as resource:
+        assert resource.status_code == 200

@@ -3,6 +3,7 @@ import gzip
 import json
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 
 import click
@@ -37,7 +38,7 @@ def seed_history(data_dir=DATA_DIR):
         raise ValueError('Empreinte de l’export météo incorrecte.')
     with tempfile.TemporaryDirectory(prefix='snow-seed-') as directory:
         path = Path(directory) / 'history.sqlite'
-        with sqlite3.connect(path) as connection:
+        with closing(sqlite3.connect(path)) as connection, connection:
             connection.executescript(SCHEMA)
             columns = {name: [row[1] for row in connection.execute(f'PRAGMA table_info({name})')]
                        for name in ('stations', 'snow_sources', 'snow_imports', 'snow_daily_observations')}

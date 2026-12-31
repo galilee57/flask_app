@@ -1,5 +1,6 @@
 import hashlib
 import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -11,7 +12,7 @@ from app.storage.sqlite_import import import_sqlite
 @pytest.fixture
 def legacy_database(tmp_path):
     source = tmp_path / "legacy.db"
-    with sqlite3.connect(source) as connection:
+    with closing(sqlite3.connect(source)) as connection, connection:
         connection.executescript("""
             CREATE TABLE programmes (
                 id INTEGER PRIMARY KEY, name VARCHAR(100) NOT NULL,
@@ -44,7 +45,7 @@ def test_conflict_rolls_back_prior_insertions(app, legacy_database):
     db.session.add(Programme(id=7, name='Programme importé'))
     db.session.add(ProgrammeExercice(id=12, programme_id=7, exercice_id='Autre', reps=8, weight=40))
     db.session.commit()
-    with sqlite3.connect(legacy_database) as connection:
+    with closing(sqlite3.connect(legacy_database)) as connection, connection:
         connection.execute('UPDATE programmes SET created_at = NULL')
         connection.execute("INSERT INTO programmes VALUES (1, 'Nouveau', NULL, NULL)")
     with pytest.raises(ValueError, match='Conflit'):

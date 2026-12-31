@@ -82,15 +82,9 @@
     </div>
   </section>
 
-  <section class="mt-14 border-t border-primary-100 pt-8" aria-labelledby="domains-title">
-    <h2 id="domains-title" class="text-xl font-bold text-primary-800">{{ t({'fr': 'Approfondir par domaine', 'en': 'Explore by field'}) }}</h2>
-    <p class="mt-2 text-sm text-neutral-600">{{ t({'fr': 'Retrouvez les présentations de mon expérience technique.', 'en': 'Read more about my technical experience.'}) }}</p>
-    <div class="mt-5 flex flex-wrap gap-3">
-      {% for endpoint, label in [('machine_learning', t({'fr': 'ML & IA', 'en': 'ML & AI'})), ('big_data', 'Big Data'), ('web_design', 'Web'), ('power_platform', t({'fr': 'Automatisation', 'en': 'Automation'})), ('deep_learning', 'Deep Learning'), ('fablab', 'Fablab')] %}
-      {{ button(label, href=url_for('experiences.' ~ endpoint), variant='third', extra_class='text-sm') }}
-      {% endfor %}
-    </div>
-  </section>
+  <div class="mt-14 border-t border-primary-100 pt-8">
+    {{ button(t({'fr': 'Voir mon profil professionnel', 'en': 'View my professional profile'}), href=url_for('main.pro'), variant='third') }}
+  </div>
 </div>
 <button id="realizations-back-to-top" type="button" class="realizations-back-to-top" aria-label="{{ t({'fr': 'Remonter en haut de page', 'en': 'Back to top'}) }}" title="{{ t({'fr': 'Remonter en haut de page', 'en': 'Back to top'}) }}" hidden>
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m0 0L6 11m6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

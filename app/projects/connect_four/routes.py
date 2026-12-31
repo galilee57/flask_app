@@ -2,7 +2,6 @@ from . import bp
 from flask import render_template, jsonify, request
 from .ai import minmax, get_valid_columns
 import math
-import json
 import random
 import time
 

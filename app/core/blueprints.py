@@ -21,7 +21,6 @@ from app.projects.projet_test import bp as projet_test_bp
 from app.projects.gpt_from_scratch import bp as gpt_from_scratch_bp
 from app.projects.a_star import bp as a_star_bp
 from app.projects.sudoku import bp as sudoku_bp
-from app.experiences import bp as experiences_bp
 from app.realizations import bp as realizations_bp
 from app.projects.chess_programming import bp as chess_programming_bp
 from app.projects.connect_four import bp as connect_four_bp
@@ -61,7 +60,6 @@ BLUEPRINT_REGISTRY: tuple[BlueprintRegistration, ...] = (
     BlueprintRegistration(tetris_bp, "/projects/tetris"),
     BlueprintRegistration(shortest_path_bp, "/projects/shortest_path"),
     BlueprintRegistration(prey_predator_bp, "/projects/prey_predator"),
-    BlueprintRegistration(experiences_bp, "/experiences"),
     BlueprintRegistration(realizations_bp, "/realizations"),
 )
 

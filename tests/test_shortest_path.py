@@ -17,10 +17,12 @@ def test_page_catalogue_and_assets(client, language, title):
     assets = PageAssets()
     assets.feed(html)
     for url in assets.urls:
-        assert client.get(url).status_code == 200
+        with client.get(url) as resource:
+            assert resource.status_code == 200
     card = next(c for c in client.get('/data/cartes').json if c['id'] == 'shortest_path')
     assert card['made_by'] == 'AI made'
-    assert client.get('/static/images/' + card['image']).status_code == 200
+    with client.get('/static/images/' + card['image']) as resource:
+        assert resource.status_code == 200
     assert 'Shortest Path' in client.get('/lab').get_data(as_text=True)
 
 

@@ -133,11 +133,6 @@ purgeButton.addEventListener('click', async () => {
   }
 });
 
-// Changer le fond (inchangé)
-const changeBackground = (image) => {
-  document.body.style.backgroundImage = `url('${image}')`;
-};
-
 // ---- Chargement initial ----
 (async function init() {
   try {

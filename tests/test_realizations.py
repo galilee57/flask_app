@@ -40,6 +40,8 @@ def test_public_catalogue_includes_reviewed_studies(client, language):
     response = client.get('/realizations/', query_string={'lang': language, 'view': 'selection'})
     assert response.status_code == 200
     html = response.get_data(as_text=True)
+    assert '/experiences' not in html
+    assert 'href="/pro"' in html
     parser = Projects()
     parser.feed(html)
     assert len(parser.visible) == 3
@@ -106,7 +108,8 @@ def test_case_study_preserves_markdown_sections_and_serves_media(admin_client, s
             block.get('image', {}).get('id') == image['id']
             for section in content.case_sections(source) for block in section['blocks']))
         assert (url in html) is rendered
-        assert admin_client.get(url).status_code == 200
+        with admin_client.get(url) as resource:
+            assert resource.status_code == 200
         if rendered:
             assert image['legende'].replace('&', '&amp;') in html
     assert 'controle-prive' not in html
@@ -161,9 +164,9 @@ def test_shared_theme_fonts_are_available(admin_client):
                  'EBGaramond-Italic-VariableFont_wght.ttf',
                  'Roboto-VariableFont_wght.ttf',
                  'Roboto-Italic-VariableFont_wght.ttf']:
-        response = admin_client.get('/static/fonts/' + font)
-        assert response.status_code == 200
-        assert len(response.data) > 10000
+        with admin_client.get('/static/fonts/' + font) as response:
+            assert response.status_code == 200
+            assert len(response.data) > 10000
 
 
 @pytest.mark.parametrize('language,label', [('fr', 'réalisations'), ('en', 'entries')])
@@ -178,10 +181,22 @@ def test_pro_navigation_opens_public_catalogue(client, language, label):
     assert b'id="pro-search"' in response.data
 
 
-def test_legacy_experiences_remain_accessible(client):
-    html = client.get('/experiences/').get_data(as_text=True)
-    assert '/experiences/big_data' in html
-    assert '/experiences/fablab' in html
+@pytest.mark.parametrize('path', [
+    '/experiences_menu', '/experiences', '/experiences/', '/experiences/big_data',
+    '/experiences/machine_learning', '/experiences/power_platform',
+    '/experiences/web_design', '/experiences/deep_learning', '/experiences/fablab',
+    '/experiences/fablab/',
+])
+@pytest.mark.parametrize('language', [None, 'fr', 'en'])
+def test_legacy_experiences_redirect_to_pro(client, path, language):
+    query = {'lang': language} if language else {}
+    response = client.get(path, query_string=query)
+    assert response.status_code == 301
+    assert response.location == (f'/pro?lang={language}' if language else '/pro')
+
+
+def test_unknown_experience_is_not_redirected(client):
+    assert client.get('/experiences/unknown').status_code == 404
 
 
 @pytest.mark.parametrize('path', [
@@ -191,9 +206,9 @@ def test_legacy_experiences_remain_accessible(client):
     '/realizations/static/js/realizations.js',
 ])
 def test_projects_and_assets_are_public(client, path):
-    response = client.get(path)
-    assert response.status_code == 200
-    assert 'X-Robots-Tag' not in response.headers
+    with client.get(path) as response:
+        assert response.status_code == 200
+        assert 'X-Robots-Tag' not in response.headers
 
 
 def test_catalogue_works_after_admin_session_expires(admin_client):
@@ -374,9 +389,9 @@ def test_responsive_images_are_public(client, language):
     variants = manifest[image['file']]['variants']
     assert [variant['width'] for variant in variants] == [320, 640, 960, 1440]
     url = '/realizations/static/images/' + variants[1]['file']
-    response = client.get(url)
-    assert response.status_code == 200
-    assert response.mimetype == 'image/webp'
+    with client.get(url) as response:
+        assert response.status_code == 200
+        assert response.mimetype == 'image/webp'
     html = client.get('/realizations/', query_string={'lang': language, 'view': 'all'}).get_data(as_text=True)
     assert 'type="image/webp"' in html
     assert url in html

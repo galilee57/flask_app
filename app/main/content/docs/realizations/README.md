@@ -42,7 +42,7 @@ Les versions actives des maquettes de `diagnostic_projets_pros` ont été import
 
 ## Accès au catalogue
 
-La navigation PRO ouvre le catalogue public à `/realizations/`. Les fiches détaillées et leurs médias sont accessibles sans connexion. L’ancien lien `/experiences_menu` redirige vers le catalogue, et les pages par domaine restent accessibles à partir de `/experiences/`.
+La navigation Pro ouvre `/pro`. Les fiches détaillées et leurs médias sont accessibles sans connexion. Les anciennes URL du menu et des six domaines redirigent vers `/pro` en conservant la langue demandée.
 
 ## Cartographie de compétences
 

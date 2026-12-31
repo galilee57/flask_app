@@ -112,7 +112,6 @@ function addExerciseToCurrentProgram() {
   const exercice_id = ex.exercise;  // 🔹 on prend le nom
 
   currentProgram.push({ exercice_id, reps, weight });
-  console.log("CURRENT PROGRAM :", currentProgram);
   renderProgramDetails();
 }
 

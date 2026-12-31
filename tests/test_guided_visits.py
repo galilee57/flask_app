@@ -45,7 +45,8 @@ def test_visits_and_assets(client, lang, video, lab):
             assert choices == ['/recherche', '/approfondissement/1', '/realisations', '/lab']
         assets.update(re.findall(r'(?:src|href)="(/(?:static|realizations/static)/[^"]+)"', html))
     for asset in assets:
-        assert client.head(unescape(asset)).status_code == 200, asset
+        with client.head(unescape(asset)) as resource:
+            assert resource.status_code == 200, asset
 
 
 def test_catalogue_and_lab_destinations(client, app):

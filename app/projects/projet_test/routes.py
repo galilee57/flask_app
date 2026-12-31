@@ -1,6 +1,5 @@
 from . import bp
-from flask import render_template, jsonify
-import json
+from flask import render_template
 
 
 @bp.get("/")

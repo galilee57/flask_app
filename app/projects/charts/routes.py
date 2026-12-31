@@ -1,5 +1,5 @@
 from datetime import datetime, date, time as dtime
-from flask import Blueprint, request, render_template
+from flask import request, render_template
 from flask_restful import Api, Resource, abort
 from app.extensions import db
 from app.core.security import enforce_admin_api_token
@@ -31,7 +31,6 @@ def parse_date(v: str) -> date:
     if m:
         d, mth, y = map(int, m.groups())
         return date(y, mth, d)
-    from flask_restful import abort
     abort(400, message="Date invalide (attendu YYYY-MM-DD ou JJ/MM/AAAA)")
 
 def parse_time(v):

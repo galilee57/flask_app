@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -7,7 +8,7 @@ from scripts.compact_snow_layers import build_copy, sha256
 
 def test_compaction_preserves_values_provenance_and_source(tmp_path):
     source = tmp_path / 'original.sqlite'
-    with sqlite3.connect(source) as connection:
+    with closing(sqlite3.connect(source)) as connection, connection:
         connection.executescript('''
             CREATE TABLE stations(id INTEGER PRIMARY KEY, slug TEXT, name TEXT,
                 latitude REAL, longitude REAL, elevation_m REAL);
@@ -28,7 +29,7 @@ def test_compaction_preserves_values_provenance_and_source(tmp_path):
     assert full['observations'] == 3 and full['imports'] == 2
     assert winter['observations'] == 2 and winter['imports'] == 1
     assert sha256(source) == initial_hash
-    with sqlite3.connect(all_path) as connection:
+    with closing(sqlite3.connect(all_path)) as connection, connection:
         assert connection.execute('SELECT snow_depth_cm FROM snow_observations WHERE id=1').fetchone() == (12.34567,)
     with pytest.raises(FileExistsError):
         build_copy(source, all_path)

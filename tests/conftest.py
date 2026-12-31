@@ -18,8 +18,19 @@ def block_network(monkeypatch):
 
 
 @pytest.fixture()
-def app(tmp_path):
-    application = create_app("testing")
+def app_factory(request):
+    def make_app():
+        application = create_app("testing")
+        with application.app_context():
+            request.addfinalizer(db.engine.dispose)
+        return application
+
+    return make_app
+
+
+@pytest.fixture()
+def app(tmp_path, app_factory):
+    application = app_factory()
     application.config.update(
         TODOLIST_DATA_PATH=tmp_path / "todolist.json",
         PATTERN_STORAGE_DIR=tmp_path / "patterns",

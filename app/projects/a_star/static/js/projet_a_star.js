@@ -222,8 +222,6 @@ function animateSolution(solution) {
 
             if (shuffleBtn) shuffleBtn.disabled = false;
             if (solveBtn) solveBtn.disabled = false;
-
-            console.log("animation terminée, isAnimating =", isAnimating);
         }
     }, 500);
 }

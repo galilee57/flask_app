@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from datetime import date
 
 import pytest
@@ -14,7 +15,7 @@ from scripts.compact_snow_layers import SCHEMA, sha256
 @pytest.fixture()
 def archive(tmp_path):
     path = tmp_path / 'normalized.sqlite'
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.executescript(SCHEMA)
         connection.executescript('''
             INSERT INTO stations VALUES(1, 'meribel', 'Méribel', 45.4, 6.5, 1450);
@@ -46,7 +47,7 @@ def test_archive_import_is_exact_idempotent_and_visible(app, client, archive):
 
 def test_conflict_rolls_back_all_tables(app, archive):
     import_snow_archive(archive)
-    with sqlite3.connect(archive) as connection:
+    with closing(sqlite3.connect(archive)) as connection, connection:
         connection.execute("INSERT INTO stations VALUES(2, 'tignes', 'Tignes', 45, 6, 2100)")
         connection.execute('UPDATE snow_daily_observations SET snow_depth_cm=99 WHERE id=20')
     with pytest.raises(ValueError, match='Conflit'):
@@ -56,7 +57,7 @@ def test_conflict_rolls_back_all_tables(app, archive):
 
 
 def test_winter_import_rejects_summer_atomically(app, archive):
-    with sqlite3.connect(archive) as connection:
+    with closing(sqlite3.connect(archive)) as connection, connection:
         connection.execute("UPDATE snow_daily_observations SET observed_on='2025-07-01' WHERE id=20")
     with pytest.raises(ValueError, match='décembre'):
         import_snow_archive(archive)
@@ -101,7 +102,10 @@ def test_bundled_seed_runs_once_and_preserves_future_updates(app, archive, tmp_p
     folder = tmp_path / 'seed'
     folder.mkdir()
     counts = {}
-    with sqlite3.connect(archive) as connection, gzip.open(folder / 'winter_history.jsonl.gz', 'wt') as stream:
+    with (
+        closing(sqlite3.connect(archive)) as connection,
+        gzip.open(folder / 'winter_history.jsonl.gz', 'wt') as stream,
+    ):
         connection.row_factory = sqlite3.Row
         for name in ('stations', 'snow_sources', 'snow_imports', 'snow_daily_observations'):
             rows = [dict(row) for row in connection.execute(f'SELECT * FROM {name}')]

@@ -384,7 +384,5 @@ stepModeToggle.addEventListener("change", (e) => {
 difficultyRadios.forEach(radio => {
   radio.addEventListener("change", (e) => {
     emptyCells = Number(e.target.value);
-
-    console.log("Difficulté :", emptyCells);
   });
 });

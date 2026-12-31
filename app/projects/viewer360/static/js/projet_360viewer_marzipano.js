@@ -1,5 +1,3 @@
-console.log("projet_360viewer_marzipano.js chargé");
-
 const panoEl = document.getElementById("pano");
 const loadingEl = document.getElementById("loading");
 const selectEl = document.getElementById("select");
@@ -87,14 +85,10 @@ function makeThumbCard(it) {
 // --- Populate
 async function populateFromAPI() {
   try {
-    console.log("API_IMAGES_URL =", API_IMAGES_URL);
-
     const res = await fetch(API_IMAGES_URL, { cache: "no-store" });
-    console.log("API status =", res.status);
 
     const data = await res.json();
     const items = data.items || [];
-    console.log("items =", items);
 
     selectEl.innerHTML = "";
     gridEl.innerHTML = "";

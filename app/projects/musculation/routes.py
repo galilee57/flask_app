@@ -173,7 +173,7 @@ def programme_detail(programme_id):
     PUT    -> mise à jour d'un programme (nom + exercices)
     DELETE -> suppression du programme
     """
-    programme = Programme.query.get_or_404(programme_id)
+    programme = db.get_or_404(Programme, programme_id)
 
     # --------- GET ---------
     if request.method == "GET":
@@ -234,7 +234,7 @@ def analyse_programme(programme_id):
     - applique les coefficients issus de reps_evaluation.json
     - agrège des scores par catégorie (force / hypertrophie / endurance)
     """
-    programme = Programme.query.get_or_404(programme_id)
+    programme = db.get_or_404(Programme, programme_id)
 
     max_reps, values = load_reps_profile()
 

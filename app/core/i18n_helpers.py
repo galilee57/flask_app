@@ -1,6 +1,5 @@
 from __future__ import annotations
-from flask import request, session, g, current_app
-import re
+from flask import request, session, g
 
 def init_i18n(app, pages, languages=("en", "fr"), default_lang="fr"):
     @app.before_request

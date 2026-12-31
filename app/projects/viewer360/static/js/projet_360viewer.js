@@ -1,7 +1,5 @@
 // app/projects/viewer360/static/js/projet_360viewer.js
 
-console.log("projet_360viewer.js chargé");
-
 const holder    = document.getElementById("canvas-holder");
 const loadingEl = document.getElementById("loading");
 const selectEl  = document.getElementById("select");
@@ -28,7 +26,6 @@ function setSize() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  console.log("holder size:", w, h);
 }
 window.addEventListener("resize", setSize);
 setSize();

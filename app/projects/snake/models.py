@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from app.extensions import db
 
 
@@ -14,7 +14,9 @@ class SnakeStat(db.Model):
     steps_since_fruit = db.Column(db.Integer, nullable=False)
     total_steps = db.Column(db.Integer, nullable=False)
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )
 
 
 class SnakeResult(db.Model):
@@ -27,7 +29,9 @@ class SnakeResult(db.Model):
     end_reason = db.Column(db.String(40), nullable=False)
     seed = db.Column(db.Integer)
     model_hash = db.Column(db.String(64))
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(
+        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )
 
     def to_dict(self):
         return {"id": self.id, "mode": self.mode, "score": self.score,

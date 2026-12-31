@@ -54,9 +54,18 @@ def pro():
     return render_pro(search_enabled=enabled, search_notice=None if enabled else "disabled")
 
 
-@bp.route("/experiences_menu")
-def experiences_menu():
-    return redirect(url_for("main.pro", lang=g.lang))
+@bp.get("/experiences_menu", strict_slashes=False)
+@bp.get("/experiences/", strict_slashes=False)
+@bp.get("/experiences/big_data", strict_slashes=False)
+@bp.get("/experiences/machine_learning", strict_slashes=False)
+@bp.get("/experiences/power_platform", strict_slashes=False)
+@bp.get("/experiences/web_design", strict_slashes=False)
+@bp.get("/experiences/deep_learning", strict_slashes=False)
+@bp.get("/experiences/fablab", strict_slashes=False)
+def legacy_experiences():
+    lang = request.args.get("lang")
+    return redirect(url_for("main.pro", lang=lang if lang == g.lang else None), code=301)
+
 
 @bp.route("/exploration")
 def exploration():

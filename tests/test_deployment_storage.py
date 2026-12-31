@@ -34,11 +34,11 @@ def test_database_patterns_are_shared_and_loadable(app, client, admin_headers):
     assert other.post(base + "/load", json={"name": "missing"}).status_code == 404
 
 
-def test_games_and_large_grids_survive_new_app_instance(tmp_path, monkeypatch):
+def test_games_and_large_grids_survive_new_app_instance(tmp_path, monkeypatch, app_factory):
     from app.core.config import TestingConfig
     monkeypatch.setattr(TestingConfig, "SQLALCHEMY_DATABASE_URI", f"sqlite:///{tmp_path / 'shared.db'}")
     # Exercise runtime persistence independently of catalogue publication.
-    first_app = create_app("testing")
+    first_app = app_factory()
     first_app.config["PROJECT_CARDS_BY_ID"]["game_of_life_3d"]["published"] = True
     with first_app.app_context():
         db.create_all()
@@ -48,7 +48,7 @@ def test_games_and_large_grids_survive_new_app_instance(tmp_path, monkeypatch):
     first.post("/projects/game_of_life/grid", json={"rows": 300, "cols": 300})
     cookie = first.get_cookie("session").value
     assert len(cookie) < 200
-    other = create_app("testing").test_client()
+    other = app_factory().test_client()
     other.application.config["PROJECT_CARDS_BY_ID"]["game_of_life_3d"]["published"] = True
     other.set_cookie("session", cookie)
     assert other.get(SNAKE_URL + "/state").json["total_steps"] == 1
@@ -81,9 +81,9 @@ def test_health_and_expired_session_cleanup(app, client):
     assert client.get("/health/ready").status_code == 503
 
 
-def test_runtime_path_is_passed_to_flask(tmp_path, monkeypatch):
+def test_runtime_path_is_passed_to_flask(tmp_path, monkeypatch, app_factory):
     monkeypatch.setenv("FLASK_INSTANCE_PATH", str(tmp_path / "runtime"))
-    assert create_app("testing").instance_path == str(tmp_path / "runtime")
+    assert app_factory().instance_path == str(tmp_path / "runtime")
 
 
 def test_container_mode_rejects_local_database(monkeypatch):
@@ -108,10 +108,10 @@ def test_import_is_idempotent_and_preserves_source(app, tmp_path):
     assert db.session.get(Todo, "legacy").text == "preserved"
 
 
-def test_migrations_create_runtime_schema_and_allow_downgrade(tmp_path, monkeypatch):
+def test_migrations_create_runtime_schema_and_allow_downgrade(tmp_path, monkeypatch, app_factory):
     from app.core.config import TestingConfig
     monkeypatch.setattr(TestingConfig, "SQLALCHEMY_DATABASE_URI", f"sqlite:///{tmp_path / 'migrations.db'}")
-    with create_app("testing").app_context():
+    with app_factory().app_context():
         upgrade()
         assert {"todo", "runtime_session", "saved_pattern"} <= set(inspect(db.engine).get_table_names())
         downgrade(revision="9ad4c7e0b812")
